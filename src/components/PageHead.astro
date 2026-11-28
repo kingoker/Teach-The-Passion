@@ -1,0 +1,47 @@
+---
+interface Props {
+  eyebrow: string;
+  title: string;
+  lead?: string;
+  /** Optional mono metadata line under the title */
+  meta?: string;
+}
+const { eyebrow, title, lead, meta } = Astro.props;
+---
+
+<section class="relative overflow-hidden pt-32 pb-16 sm:pt-44 sm:pb-24">
+  <!-- CSS-only pole with a ribbon line: the signature object, quietly -->
+  <div aria-hidden="true" class="pointer-events-none absolute top-0 right-[8vw] h-full w-40 sm:right-[12vw] sm:w-56">
+    <span class="head-pole absolute top-0 left-1/2 h-full w-[3px] -translate-x-1/2"></span>
+    <svg class="absolute inset-0 h-full w-full text-wine/70" viewBox="0 0 200 600" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="1.4">
+      <path class="ribbon-line" vector-effect="non-scaling-stroke" d="M100 40 C 190 80, 190 140, 100 170 S 10 250, 100 290 S 190 380, 100 420 S 10 500, 100 560" />
+    </svg>
+  </div>
+
+  <div class="relative mx-auto max-w-[90rem] px-5 sm:px-8">
+    <p class="eyebrow text-wine">{eyebrow}</p>
+    <h1 class="display display-xl mt-6 max-w-6xl text-[clamp(3.2rem,10vw,10rem)]">{title}</h1>
+    {meta && <p class="meta mt-8 text-muted-light" data-reveal>{meta}</p>}
+    {lead && <p class="mt-8 max-w-2xl text-lg text-char/80 sm:text-xl" data-reveal="1">{lead}</p>}
+    <slot />
+  </div>
+</section>
+
+<style>
+  .head-pole {
+    background: linear-gradient(90deg, #b9a4a7, #fff6f7 45%, #d9c3c6 60%, #8f7a7d);
+    opacity: 0.55;
+  }
+  .ribbon-line {
+    stroke-dasharray: 1200;
+    stroke-dashoffset: 1200;
+    animation: draw 3.2s var(--ease-out) 0.2s forwards;
+  }
+  @keyframes draw {
+    to { stroke-dashoffset: 0; }
+  }
+  :global(html:not(.js-motion)) .ribbon-line {
+    stroke-dashoffset: 0;
+    animation: none;
+  }
+</style>

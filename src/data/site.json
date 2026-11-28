@@ -1,0 +1,31 @@
+{
+  "intake": {
+    "label": "Spring 2027 group",
+    "city": "Amsterdam",
+    "startDate": "2027-03-21",
+    "endDate": "2027-03-28",
+    "spotsTotal": 8,
+    "spotsLeft": 8,
+    "showSpotsLeft": false
+  },
+  "pricing": {
+    "currency": "EUR",
+    "full": 1000,
+    "earlyBird": { "enabled": true, "price": 850, "until": "" },
+    "installments": { "first": 400, "rest": [300, 300] },
+    "deposit": 200,
+    "balanceDue": "4 weeks before the start of the course"
+  },
+  "paymentLinks": {
+    "earlyBird": "",
+    "full": "",
+    "installments": "",
+    "deposit": ""
+  },
+  "contact": {
+    "email": "teachthepassion@gmail.com",
+    "instagram": "https://www.instagram.com/_yami_yami_/",
+    "instagramHandle": "@_yami_yami_",
+    "city": "Amsterdam, Netherlands"
+  }
+}

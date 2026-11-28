@@ -1,0 +1,92 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import Modules from '../components/Modules.astro';
+import Journey from '../components/Journey.astro';
+import FinalCta from '../components/FinalCta.astro';
+import Reviews from '../components/Reviews.astro';
+import ReelCards from '../components/ReelCards.astro';
+import inverted from '../assets/photos/11-anastasia-inverted-red.jpg';
+import heels from '../assets/photos/03-heels-platform.jpg';
+import { included } from '../data/course';
+import { site, intakeDates, applyHref, monoRange } from '../lib/site';
+import Pricing from '../components/Pricing.astro';
+
+const { intake } = site;
+---
+
+<Base
+  title="The Intensive: Heels Pole Instructor Course in Amsterdam | Teach the Passion"
+  description={`A one-week, in-person heels pole instructor course in Amsterdam. 8 sessions, 16 hours, max ${intake.spotsTotal} dancers, teaching practice and a certificate. Next group ${intakeDates}.`}
+>
+  <PageHead
+    eyebrow="The intensive"
+    meta={`${monoRange(intake.startDate, intake.endDate)} · ${intake.city} · max ${intake.spotsTotal} dancers · 8 sessions · 16 h`}
+    title="From dancer to confident instructor"
+    lead="One week in person in Amsterdam. You learn how to teach, not only how to dance: class structure, cueing, musicality, choreography and real practice leading a group."
+  >
+    <div class="mt-10 flex flex-wrap gap-3">
+      <a href={applyHref('intensive')} class="btn btn-wine">Apply now</a>
+      <a href="#pricing" class="btn btn-line">Prices and payment</a>
+    </div>
+  </PageHead>
+
+  <!-- What's included -->
+  <section class="mx-auto max-w-[90rem] px-5 pb-28 sm:px-8" aria-labelledby="inc-h">
+    <div class="grid gap-12 lg:grid-cols-[1fr_1.2fr] lg:items-start">
+      <figure class="relative overflow-hidden rounded-[1.25rem] lg:sticky lg:top-24" data-reveal>
+        <Image src={inverted} alt="Anastasia upside down on the pole in red boots at a festival" widths={[480, 800, 1100]} sizes="(min-width: 1024px) 40vw, 100vw" class="aspect-[4/5] w-full object-cover" />
+      </figure>
+      <div>
+        <p class="eyebrow text-wine" data-reveal>What’s included</p>
+        <h2 id="inc-h" class="display mt-5 text-[clamp(3rem,5.5vw,5.5rem)]">Everything you need to lead your first class</h2>
+        <ol class="ledger mt-12">
+          {
+            included.map((item, i) => (
+              <li class="grid gap-1 py-6 sm:grid-cols-[3rem_1fr_1.2fr] sm:items-baseline sm:gap-6" data-row>
+                <span class="meta text-wine" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                <p class="text-xl font-semibold">{item.label}</p>
+                <p class="meta text-muted-light normal-case tracking-normal">{item.note}</p>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <Modules heading="Nine modules, one method" />
+
+  <Journey />
+
+  <ReelCards />
+
+  <Reviews />
+
+  <Pricing />
+
+  <!-- Practical -->
+  <section class="mx-auto max-w-[90rem] px-5 py-28 sm:px-8 sm:py-36" aria-labelledby="prac-h">
+    <div class="grid gap-12 lg:grid-cols-[1.2fr_1fr]">
+      <div>
+        <p class="eyebrow text-wine" data-reveal>Good to know</p>
+        <h2 id="prac-h" class="display mt-5 text-[clamp(3rem,5.5vw,5.5rem)]">The practical side</h2>
+        <dl class="mt-12 grid gap-x-10 sm:grid-cols-2">
+          <div class="border-t border-char/15 py-6" data-row><dt class="eyebrow text-wine">Where</dt><dd class="mt-2 text-char/80">A studio in {intake.city}. You get the exact address after you’re accepted.</dd></div>
+          <div class="border-t border-char/15 py-6" data-row><dt class="eyebrow text-wine">Language</dt><dd class="mt-2 text-char/80">The course is taught in English.</dd></div>
+          <div class="border-t border-char/15 py-6" data-row><dt class="eyebrow text-wine">Who can join</dt><dd class="mt-2 text-char/80">Dancers aged 18+ with a base in heels and/or pole.</dd></div>
+          <div class="border-t border-char/15 py-6" data-row><dt class="eyebrow text-wine">What to bring</dt><dd class="mt-2 text-char/80">Heels, knee pads, a towel and water. No need to own a pole.</dd></div>
+          <div class="border-t border-char/15 py-6" data-row><dt class="eyebrow text-wine">Attendance</dt><dd class="mt-2 text-char/80">Please plan to be at every session: the practice and feedback happen in the room.</dd></div>
+          <div class="border-t border-char/15 py-6" data-row><dt class="eyebrow text-wine">Certificate</dt><dd class="mt-2 text-char/80">You receive it after the final assessment.</dd></div>
+        </dl>
+        <a href="/faq" class="link tap mt-8 font-semibold">More questions answered in the FAQ</a>
+      </div>
+      <figure class="tone overflow-hidden rounded-[1.25rem]" data-reveal>
+        <Image src={heels} alt="Platform heels on the studio floor" widths={[480, 800]} sizes="(min-width: 1024px) 40vw, 100vw" class="aspect-[4/5] w-full object-cover" />
+      </figure>
+    </div>
+  </section>
+
+  <FinalCta />
+</Base>

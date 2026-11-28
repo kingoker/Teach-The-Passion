@@ -1,0 +1,66 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import FinalCta from '../components/FinalCta.astro';
+import { faq } from '../data/faq';
+import { site } from '../lib/site';
+
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faq.flatMap((g) => g.items.map((i) => ({ '@type': 'Question', name: i.q, acceptedAnswer: { '@type': 'Answer', text: i.a } }))),
+};
+const slug = (s: string) => s.toLowerCase().replace(/[^a-z]+/g, '-');
+let n = 0;
+const num = () => String(++n).padStart(2, '0');
+---
+
+<Base
+  title="FAQ: Heels Pole Instructor Training | Teach the Passion"
+  description="Answers about the Teach the Passion instructor course: experience needed, schedule, feedback, certificate, payments, deposit and hosting the training at your studio."
+  jsonLd={ld}
+>
+  <PageHead eyebrow="FAQ" title="Questions, answered" lead="Can’t find yours? Write to me and I’ll reply personally.">
+    <a class="link tap mt-6 font-semibold" href={`mailto:${site.contact.email}`}>{site.contact.email}</a>
+  </PageHead>
+
+  <section class="mx-auto grid max-w-[90rem] gap-12 px-5 pb-28 sm:px-8 lg:grid-cols-[16rem_1fr]">
+    <nav aria-label="FAQ topics" class="hidden lg:block">
+      <ul class="meta sticky top-24">
+        {faq.map((g) => <li><a class="link tap" href={`#${slug(g.group)}`}>{g.group}</a></li>)}
+      </ul>
+    </nav>
+    <div class="space-y-16">
+      {
+        faq.map((g) => (
+          <div id={slug(g.group)}>
+            <h2 class="eyebrow text-wine">{g.group}</h2>
+            <div class="ledger mt-5">
+              {g.items.map((item) => (
+                <details class="faq group" data-row>
+                  <summary class="grid cursor-pointer list-none grid-cols-[2.5rem_1fr_auto] items-baseline gap-4 py-6 text-xl font-medium sm:grid-cols-[3.5rem_1fr_auto] sm:text-2xl">
+                    <span class="meta text-wine">{num()}</span>
+                    <span>{item.q}</span>
+                    <span aria-hidden="true" class="relative h-4 w-4 shrink-0 self-center">
+                      <span class="absolute top-1/2 left-0 h-px w-4 bg-wine" />
+                      <span class="absolute top-0 left-1/2 h-4 w-px bg-wine transition-transform duration-300 group-open:rotate-90" />
+                    </span>
+                  </summary>
+                  <p class="max-w-3xl pb-8 pl-[3.5rem] text-lg text-char/80 sm:pl-[4.5rem]">{item.a}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <FinalCta />
+</Base>
+
+<style>
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq[open] p { animation: open 0.7s var(--ease-out); }
+  @keyframes open { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+</style>

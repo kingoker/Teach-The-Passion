@@ -1,0 +1,88 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import ogImage from '../assets/photos/01-hero-pole-bw.jpg';
+import { getImage } from 'astro:assets';
+import { site } from '../lib/site';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Header colour scheme for the top of the page */
+  tone?: 'dark' | 'light';
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const { title, description, tone = 'light', noindex = false, jsonLd } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const og = await getImage({ src: ogImage, width: 1200, height: 630, fit: 'cover', format: 'jpg' });
+const ogUrl = new URL(og.src, Astro.site);
+
+const org = {
+  '@context': 'https://schema.org',
+  '@type': 'EducationalOrganization',
+  name: 'Teach the Passion',
+  url: Astro.site?.toString(),
+  email: site.contact.email,
+  founder: { '@type': 'Person', name: 'Anastasia Iamshchikova', jobTitle: 'Heels pole dancer, choreographer and instructor' },
+  address: { '@type': 'PostalAddress', addressLocality: 'Amsterdam', addressCountry: 'NL' },
+  sameAs: [site.contact.instagram],
+};
+const ld = [org, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [])];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content="#1c1214" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/masvol-thin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Teach the Passion" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogUrl} />
+    <meta property="og:locale" content="en_GB" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    {ld.map((item) => <script type="application/ld+json" set:html={JSON.stringify(item)} />)}
+
+    <script is:inline>
+      // .js: scripts run. .js-motion: reveal animations are allowed (content stays visible otherwise).
+      document.documentElement.classList.add('js');
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.documentElement.classList.add('js-motion');
+      }
+    </script>
+  </head>
+  <body>
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-full focus:bg-wine focus:px-5 focus:py-3 focus:text-blush">
+      Skip to content
+    </a>
+    <div class="progress-line" aria-hidden="true" data-progress></div>
+    <Header tone={tone} />
+    <main id="main" class="relative z-[1]">
+      <slot name="stage" />
+      <slot />
+    </main>
+    <Footer />
+    <div class="grain" aria-hidden="true"></div>
+    <div class="cursor" aria-hidden="true" data-cursor-el>
+      <div class="cursor-dot"><span class="cursor-label" data-cursor-label>View</span></div>
+    </div>
+    <script>
+      import '../scripts/motion';
+    </script>
+  </body>
+</html>

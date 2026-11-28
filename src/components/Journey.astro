@@ -1,0 +1,145 @@
+---
+import { journey } from '../data/course';
+interface Props {
+  /** Paint its own blush-to-wine background (pages without the scroll-driven page colour) */
+  paint?: boolean;
+  scene?: string;
+  sceneEnd?: string;
+}
+const { paint = true, scene, sceneEnd } = Astro.props;
+const total = String(journey.length).padStart(2, '0');
+---
+
+<section
+  class:list={['path relative', paint && 'path-paint']}
+  aria-labelledby="journey-h"
+  data-path
+  data-bg="blush"
+  data-bg-end="wine"
+  data-scene={scene}
+  data-scene-end={sceneEnd}
+>
+  <div class="path-sticky">
+    <div class="mx-auto grid h-full max-w-[90rem] gap-10 px-5 py-24 sm:px-8 lg:grid-cols-[1fr_1.15fr] lg:gap-16">
+      <div class="flex flex-col">
+        <p class="eyebrow path-accent">Your path · {total} steps</p>
+        <h2 id="journey-h" class="display mt-5 max-w-xl text-[clamp(3rem,6.5vw,6.5rem)]">From application to your own class</h2>
+        <p class="mt-6 max-w-md opacity-80">Five steps, in this order. You always know what comes next and who to ask.</p>
+        <span aria-hidden="true" class="path-numeral display mt-auto hidden leading-[0.75] lg:block" data-numeral>1</span>
+      </div>
+
+      <div class="relative flex gap-6 sm:gap-10">
+        <!-- Progress rail with five ticks -->
+        <div aria-hidden="true" class="path-rail relative hidden w-px shrink-0 self-stretch" data-rail>
+          <span class="absolute inset-0 bg-current opacity-25"></span>
+          <span class="path-rail-fill absolute inset-0 origin-top bg-current" data-rail-fill></span>
+          {journey.map((_, i) => <span class="path-tick absolute -left-[3px] h-[7px] w-[7px] rounded-full border border-current" style={`top:calc(${(i / (journey.length - 1)) * 100}% - 3px)`} data-tick />)}
+        </div>
+
+        <ol class="path-steps flex-1">
+          {
+            journey.map((step, i) => (
+              <li class="path-step" data-step>
+                <p class="meta path-accent">Step {String(i + 1).padStart(2, '0')} / {total}</p>
+                <span aria-hidden="true" class="path-step-num display block text-[clamp(5rem,22vw,9rem)] leading-[0.8] lg:hidden">{i + 1}</span>
+                <h3 class="mt-4 text-[clamp(1.8rem,3.4vw,3rem)] leading-[1.05] font-semibold tracking-tight">{step.title}</h3>
+                <p class="mt-5 max-w-lg text-lg opacity-80">{step.text}</p>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .path {
+    color: var(--color-char);
+  }
+  .path-accent {
+    color: var(--color-wine);
+  }
+  .path-step + .path-step {
+    margin-top: 3.5rem;
+  }
+  .path-numeral {
+    font-size: clamp(8rem, 17vw, 16rem);
+  }
+
+  /* ----- Pinned mode (JS + motion): about four screens tall, one step at a time ----- */
+  .path:global(.is-pinned) {
+    height: 460svh;
+    transition: color 0.5s var(--ease-snap);
+  }
+  .path:global(.is-pinned.is-dark) {
+    color: var(--color-blush);
+  }
+  .path:global(.is-pinned.is-dark) .path-accent {
+    color: var(--color-rose);
+  }
+  .path-paint:global(.is-pinned) {
+    background-color: color-mix(in srgb, var(--color-wine-deep) calc(var(--path-t, 0) * 100%), var(--color-blush));
+  }
+  .path:global(.is-pinned) .path-sticky {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: hidden;
+  }
+  .path:global(.is-pinned) .path-rail {
+    display: block;
+  }
+  .path:global(.is-pinned) .path-steps {
+    display: grid;
+    align-content: center;
+  }
+  .path:global(.is-pinned) .path-step {
+    grid-area: 1 / 1;
+    margin: 0;
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(2rem);
+    transition: clip-path 0.9s var(--ease-out), transform 0.9s var(--ease-out);
+  }
+  .path:global(.is-pinned) .path-step:global(.is-before) {
+    clip-path: inset(0 0 0 0);
+    transform: translateY(-2rem);
+    opacity: 0;
+    transition: opacity 0.4s var(--ease-snap), transform 0.6s var(--ease-snap);
+  }
+  .path:global(.is-pinned) .path-step:global(.is-active) {
+    clip-path: inset(0 0 0 0);
+    transform: none;
+    opacity: 1;
+  }
+  .path-rail-fill {
+    transform: scaleY(0);
+  }
+  .path-tick {
+    background: transparent;
+    transition: background-color 0.4s var(--ease-snap);
+  }
+  .path-tick:global(.is-on) {
+    background: currentColor;
+  }
+  .path-numeral:global(.is-swap) {
+    animation: numeral 0.8s var(--ease-out);
+  }
+  @keyframes numeral {
+    from {
+      clip-path: inset(0 0 100% 0);
+      transform: translateY(12%);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+      transform: none;
+    }
+  }
+  @media (max-width: 1023px) {
+    .path:global(.is-pinned) .path-sticky > div {
+      padding-top: 5rem;
+      padding-bottom: 6rem;
+      align-content: start;
+    }
+  }
+</style>

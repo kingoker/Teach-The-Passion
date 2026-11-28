@@ -1,0 +1,48 @@
+---
+import { getReviews } from '../lib/site';
+import ReelCard from './ReelCard.astro';
+import { johanneReel } from '../data/reels';
+
+interface Props {
+  /** Show the Johanne video review (off where it already sits in the reel strip) */
+  featured?: boolean;
+}
+const { featured: showFeatured = true } = Astro.props;
+const reviews = await getReviews();
+// The featured reel shows as soon as the video exists; until then its Instagram poster links out.
+const featured = showFeatured ? johanneReel : null;
+---
+
+{
+  (featured || reviews.length > 0) && (
+    <section class="mx-auto max-w-[90rem] px-5 pb-28 sm:px-8 sm:pb-36" aria-labelledby="reviews-h">
+      <div class="grid gap-6 lg:grid-cols-2 lg:items-end">
+        <h2 id="reviews-h" class="display text-[clamp(3rem,7vw,7rem)]">What dancers say</h2>
+        <p class="eyebrow text-wine lg:justify-self-end" data-reveal>Voices from the course</p>
+      </div>
+      {featured && (
+        <div class="mt-14 grid items-center gap-8 md:grid-cols-[minmax(0,19rem)_1fr] md:gap-16">
+          <ReelCard reel={featured} caption="Johanne, came from New York to learn to teach" class="w-[68vw] max-w-[19rem] md:w-auto" data-reveal />
+          <p class="max-w-lg text-2xl leading-snug text-char/85" data-reveal="1">She travelled from New York to Amsterdam for the intensive, not for another choreography, but to learn how to teach.</p>
+        </div>
+      )}
+      {reviews.length > 0 && (
+        <ul class="ledger mt-14">
+          {reviews.map((r, i) => (
+            <li class="grid gap-4 py-10 md:grid-cols-[3.5rem_1fr_16rem] md:gap-8" data-row>
+              <span class="meta text-wine">{String(i + 1).padStart(2, '0')}</span>
+              <blockquote>
+                <p class="text-[clamp(1.4rem,2.4vw,2rem)] leading-snug">“{r.data.quote}”</p>
+              </blockquote>
+              <p class="meta text-muted-light md:text-right">
+                <span class="text-char">{r.data.name}</span>
+                {r.data.city && <span>, {r.data.city}</span>}
+                {r.data.role && <span class="block">{r.data.role}</span>}
+              </p>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+}

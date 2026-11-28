@@ -1,0 +1,52 @@
+---
+/**
+ * Fixed full-viewport canvas for the 3D pole, behind the page content.
+ * three.js loads after first paint. Under reduced motion one static frame is
+ * rendered in the first screen only.
+ */
+---
+
+<div aria-hidden="true" class="pole-host pointer-events-none fixed inset-0 z-[1]" data-pole-host data-state="loading">
+  <canvas class="h-full w-full"></canvas>
+</div>
+
+<style>
+  .pole-host {
+    opacity: 0;
+  }
+  :global(html:not(.js-motion)) .pole-host {
+    position: absolute;
+    height: 100svh;
+  }
+</style>
+
+<script>
+  const host = document.querySelector<HTMLElement>('[data-pole-host]');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (host) {
+    const boot = async () => {
+      try {
+        const { mountPoleScene } = await import('../scripts/pole-scene');
+        const scene = mountPoleScene(host, { staticFrame: reduced });
+        if (!scene) throw new Error('webgl');
+        if (reduced) {
+          // One static frame, pole off to the right of the headline
+          Object.assign(scene.target, { x: 0.18, opacity: 0.9 });
+          scene.renderOnce();
+        }
+        document.documentElement.classList.add('pole-ready');
+        if (!reduced) {
+          const { choreograph } = await import('../scripts/stage');
+          choreograph(scene);
+        }
+      } catch {
+        host.dataset.state = 'fallback';
+        document.documentElement.classList.add('pole-fallback');
+        if (!reduced) (await import('../scripts/stage')).choreograph(null);
+      }
+    };
+    // Text and buttons first; three.js after first paint
+    if ('requestIdleCallback' in window) requestIdleCallback(() => void boot(), { timeout: 1200 });
+    else setTimeout(() => void boot(), 300);
+  }
+</script>
