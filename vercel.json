@@ -1,6 +1,0 @@
-{
-  "redirects": [
-    { "source": "/blank", "destination": "/workshops", "permanent": true },
-    { "source": "/_paylink/:path*", "destination": "/intensive#pricing", "permanent": false }
-  ]
-}

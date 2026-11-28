@@ -1,7 +1,5 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/figtree';
-@import '@fontsource/ibm-plex-mono/400.css';
-@import '@fontsource/ibm-plex-mono/500.css';
 
 @font-face {
   font-family: 'Masvol';
@@ -11,425 +9,175 @@
   font-display: swap;
 }
 
+/*
+  Brand palette (Figma): wine #963B49, rose #E7B4BC, dust #AD9195, petal #F3CBD1, blush #F3D6DA, char #363132.
+  The page sits on a lighter powder so the pink reads as atmosphere, not a wall of colour.
+*/
 @theme {
-  --color-ink: #1c1214;
-  --color-night: #2a1c1f;
-  --color-wine: #963b49;
-  --color-wine-deep: #6e2834;
-  --color-rose: #e7b4bc;
-  --color-petal: #f3cbd1;
+  --color-powder: #f8e8ea;
   --color-blush: #f3d6da;
+  --color-petal: #f3cbd1;
+  --color-rose: #e7b4bc;
   --color-dust: #ad9195;
+  --color-wine: #963b49;
+  --color-wine-deep: #7a2e3a;
   --color-char: #363132;
-  /* Secondary text that still passes WCAG AA: muted-light on blush/petal (6.1 / 5.6:1), muted-dark on ink (10.7:1). On wine use blush. */
-  --color-muted-light: #5c4a4e;
-  --color-muted-dark: #d9c0c4;
+  --color-ink: #1c1214;
+  /* Secondary text on powder/blush: 6.4:1 */
+  --color-muted: #5c4a4e;
 
   --font-display: 'Masvol', 'Figtree Variable', system-ui, sans-serif;
   --font-sans: 'Figtree Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
 
-  /* Fast entry, slow settle for entrances; a snappier curve for UI */
   --ease-silk: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-snap: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
-    scroll-padding-top: 5.5rem;
-    scrollbar-width: thin;
-    scrollbar-color: var(--color-wine) transparent;
+    scroll-behavior: smooth;
+    scroll-padding-top: 1.5rem;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
   }
   body {
-    @apply bg-blush text-char font-sans antialiased;
-    font-size: 1rem;
-    line-height: 1.6;
-  }
-  @media (min-width: 768px) {
-    body {
-      font-size: 1.0625rem;
-    }
+    @apply bg-powder text-char font-sans antialiased;
+    font-size: 1.125rem;
+    line-height: 1.65;
   }
   @media (min-width: 1024px) {
-    body {
-      font-size: 1.125rem;
-    }
+    body { font-size: 1.1875rem; }
   }
-  /* Everything clickable shows a pointer (the custom cursor overrides this on desktop) */
-  a[href],
-  button:not(:disabled),
-  summary,
-  select,
-  label:has(input[type='radio'], input[type='checkbox']),
-  [role='button'] {
-    cursor: pointer;
-  }
-  button:disabled {
-    cursor: not-allowed;
-  }
-  ::selection {
-    background: var(--color-wine);
-    color: var(--color-blush);
-  }
-  :focus-visible {
-    outline: 2px solid var(--color-wine);
-    outline-offset: 3px;
-    border-radius: 2px;
-  }
-  .on-dark :focus-visible {
-    outline-color: var(--color-rose);
-  }
-  h1, h2, h3 {
-    text-wrap: balance;
-  }
-  p {
-    text-wrap: pretty;
-  }
-  ::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
-  }
-  ::-webkit-scrollbar-track {
-    background: transparent;
-  }
-  ::-webkit-scrollbar-thumb {
-    background: var(--color-wine);
-    border-radius: 6px;
-  }
+  ::selection { background: var(--color-wine); color: var(--color-powder); }
+  :focus-visible { outline: 2px solid var(--color-wine); outline-offset: 3px; border-radius: 2px; }
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+  a[href], button:not(:disabled), summary, label:has(input[type='radio']), select { cursor: pointer; }
 }
 
 @layer components {
-  /* Masvol is a thin display face: big, uppercase. Tighter tracking as it grows. */
+  /* Masvol: thin, uppercase, big. It carries the brand; everything else stays quiet. */
   .display {
     font-family: var(--font-display);
     font-weight: 100;
     text-transform: uppercase;
-    letter-spacing: 0.03em;
-    line-height: 0.92;
+    letter-spacing: 0.02em;
+    line-height: 0.9;
   }
-  .display-xl {
-    letter-spacing: -0.01em;
-    line-height: 0.84;
-  }
-  /* Labels, dates, counters and metadata */
-  .mono,
-  .eyebrow {
-    font-family: var(--font-mono);
-    font-feature-settings: 'zero' 0;
-  }
-  .eyebrow,
-  .meta {
-    font-size: 0.875rem;
-    line-height: 1.45;
+  .label {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
     text-transform: uppercase;
   }
-  .eyebrow {
-    font-weight: 500;
-    letter-spacing: 0.12em;
-  }
-  .meta {
-    font-family: var(--font-mono);
-    letter-spacing: 0.06em;
-  }
-  @media (min-width: 1024px) {
-    .eyebrow,
-    .meta {
-      font-size: 0.9375rem;
-    }
-  }
   .btn {
-    @apply inline-flex items-center justify-center gap-3 rounded-full px-7 py-4 text-sm font-semibold tracking-[0.14em] uppercase;
-    min-height: 2.75rem;
-    transition: background-color 0.2s var(--ease-snap), color 0.2s var(--ease-snap), transform 0.3s var(--ease-out);
-  }
-  .btn:active {
-    transform: scale(0.98);
-  }
-  .btn-wine {
-    @apply bg-wine text-blush hover:bg-wine-deep;
-  }
-  .btn-rose {
-    @apply bg-rose text-ink hover:bg-blush;
-  }
-  .btn-line {
-    @apply border border-current hover:bg-char hover:text-blush;
-  }
-  .on-dark .btn-line {
-    @apply hover:bg-blush hover:text-ink;
-  }
-  .link {
-    @apply underline decoration-1 underline-offset-4 transition-colors hover:text-wine;
-  }
-  .on-dark .link {
-    @apply hover:text-rose;
-  }
-  /* Standalone links: at least a 44px tap target */
-  .tap {
     display: inline-flex;
     align-items: center;
-    min-height: 2.75rem;
+    justify-content: center;
+    gap: 0.6rem;
+    min-height: 3rem;
+    padding: 0 1.6rem;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    letter-spacing: 0.01em;
+    transition: background-color 0.25s, color 0.25s, transform 0.4s var(--ease-silk);
   }
-  /* Hairline ledger rows */
-  .ledger > * {
-    position: relative;
-    border-top: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+  .btn-lg { min-height: 3.75rem; padding: 0 2.2rem; font-size: 1.05rem; }
+  .btn-wine { background: var(--color-wine); color: #fff; }
+  .btn-rose { background: var(--color-rose); color: var(--color-ink); }
+  .btn-rose:hover { background: #fff; }
+  .btn-glass { min-height: 2.75rem; padding: 0 1.4rem; color: #fff; background: rgb(255 255 255 / 0.12); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.4); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .btn-glass:hover { background: #fff; color: var(--color-ink); }
+  .link-soft { opacity: 0.8; transition: opacity 0.25s; }
+  .link-soft:hover { opacity: 1; }
+  .btn-wine:hover { background: var(--color-wine-deep); }
+  .btn-line { box-shadow: inset 0 0 0 1px currentColor; }
+  .btn-line:hover { background: var(--color-char); color: var(--color-powder); box-shadow: none; }
+  .btn .arrow { transition: transform 0.4s var(--ease-silk); }
+  .btn:hover .arrow { transform: translateX(4px); }
+
+  .link {
+    background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
+    transition: background-size 0.4s var(--ease-silk);
   }
-  .ledger > :last-child {
-    border-bottom: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+  .link:hover { background-size: 0 1px; background-position: 100% 100%; }
+
+  /* Ledger rows: a hairline, a short term on the left, the fact on the right */
+  .rows > * { border-top: 1px solid color-mix(in oklab, var(--color-dust) 55%, transparent); }
+  .rows > *:last-child { border-bottom: 1px solid color-mix(in oklab, var(--color-dust) 55%, transparent); }
+
+  /* Editorial form: bottom borders only */
+  .field {
+    width: 100%;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--color-dust);
+    padding: 0.7rem 0;
+    font-size: 1.25rem;
+    color: var(--color-char);
+    border-radius: 0;
+    transition: border-color 0.25s;
   }
-  .prose-ttp {
-    @apply max-w-[68ch];
+  .field::placeholder { color: color-mix(in oklab, var(--color-muted) 70%, transparent); }
+  .field:focus { outline: none; border-bottom-color: var(--color-wine); box-shadow: 0 1px 0 0 var(--color-wine); }
+  select.field { appearance: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23963b49' stroke-width='1.5'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 0.2rem center; }
+
+  .choice { position: relative; }
+  .choice input { position: absolute; opacity: 0; inset: 0; }
+  .choice span {
+    display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 1.1rem;
+    border-radius: 999px; box-shadow: inset 0 0 0 1px var(--color-dust); font-size: 0.95rem;
+    transition: background-color 0.25s, color 0.25s, box-shadow 0.25s;
   }
-  .prose-ttp > * + * {
-    margin-top: 1em;
-  }
-  .prose-ttp h2 {
-    @apply mt-12 text-xl font-semibold;
-  }
-  .prose-ttp h3 {
-    @apply mt-8 font-semibold;
-  }
-  .prose-ttp ul {
-    @apply list-disc pl-5;
-  }
-  .prose-ttp li + li {
-    margin-top: 0.35em;
-  }
-  .prose-ttp a {
-    @apply underline decoration-1 underline-offset-4 hover:text-wine;
-  }
-  /* Outlined Masvol for the closing marquee */
-  .outline-text {
-    color: transparent;
-    -webkit-text-stroke: 1px currentColor;
-  }
+  .choice input:checked + span { background: var(--color-wine); color: #fff; box-shadow: none; }
+  .choice input:focus-visible + span { outline: 2px solid var(--color-wine); outline-offset: 3px; }
+
+  /* FAQ */
+  .faq summary { list-style: none; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq .plus { transition: transform 0.4s var(--ease-silk); }
+  .faq[open] .plus { transform: rotate(45deg); }
+
+  .prose-ttp h2 { font-family: var(--font-display); font-weight: 100; text-transform: uppercase; font-size: 2rem; line-height: 1; margin: 2.5rem 0 1rem; color: var(--color-wine); }
+  .prose-ttp p, .prose-ttp ul { margin: 0 0 1rem; max-width: 70ch; }
+  .prose-ttp ul { list-style: disc; padding-left: 1.2rem; }
+  .prose-ttp a { color: var(--color-wine); text-decoration: underline; text-underline-offset: 3px; }
 }
 
-/* ---------------------------------------------------------------------------
-   Reveals. Content is visible by default: html.js-motion is only set when JS
-   runs and motion is allowed, and every hidden state is scoped to it.
---------------------------------------------------------------------------- */
-
-/* Headings: split into lines (motion.ts), each line slides up inside a mask */
-.ln {
-  display: block;
-  overflow: hidden;
-  padding-bottom: 0.1em;
-  margin-bottom: -0.1em;
-}
-.ln-in {
-  display: block;
-}
-.js-motion [data-split]:not(.is-in) .ln-in {
-  transform: translateY(108%);
-}
-.js-motion [data-split].is-in .ln-in {
-  transform: none;
-  transition: transform 1.15s var(--ease-out);
-  transition-delay: calc(var(--i, 0) * 85ms + var(--d, 0ms));
-}
-
-/* Blocks: a mask wipe from the bottom edge, no fade */
-.js-motion .rv-block:not(.is-in) {
-  clip-path: inset(0 0 100% 0);
-}
-.js-motion .rv-block.is-in {
-  clip-path: inset(0 0 0 0);
-  transition: clip-path 1s var(--ease-out);
-  transition-delay: var(--d, 0ms);
-}
-
-/* Images: clip-path inset reveal with a slow settle of the image inside */
-.js-motion .rv-img:not(.is-in) {
-  clip-path: inset(14% 10% 14% 10%);
-}
-.js-motion .rv-img:not(.is-in) img,
-.js-motion .rv-img:not(.is-in) video {
-  transform: scale(1.18);
-}
-.js-motion .rv-img.is-in {
-  clip-path: inset(0 0 0 0);
-  transition: clip-path 1.4s var(--ease-out);
-  transition-delay: var(--d, 0ms);
-}
-.js-motion .rv-img.is-in img,
-.js-motion .rv-img.is-in video {
-  transform: none;
-  transition: transform 2.2s var(--ease-out);
-  transition-delay: var(--d, 0ms);
-}
-
-/* Ledger rows: the hairline draws in from the left */
-.js-motion .rv-row::before {
-  content: '';
-  position: absolute;
-  top: -1px;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: currentColor;
-  opacity: 0.45;
-  transform-origin: left;
-  transform: scaleX(0);
-}
-.js-motion .rv-row.is-in::before {
-  transform: scaleX(1);
-  transition: transform 1.4s var(--ease-out);
-  transition-delay: var(--d, 0ms);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+/* ---------- Motion: scroll-linked, CSS only, and only when the reader is fine with motion ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    /* Text lines unveil with a soft wipe as they enter, tied to scroll (no hijacking, no bounce) */
+    .reveal {
+      animation: unveil linear both;
+      animation-timeline: view();
+      animation-range: entry 5% cover 28%;
+    }
+    @keyframes unveil {
+      from { clip-path: inset(0 0 100% 0); opacity: 0.2; translate: 0 0.6rem; }
+      to { clip-path: inset(0 0 -10% 0); opacity: 1; translate: 0 0; }
+    }
+    /* The pole: a hairline at the seam fills as you read the page */
+    .pole-fill {
+      animation: pole linear both;
+      animation-timeline: scroll(root);
+    }
+    @keyframes pole { from { scale: 1 0; } to { scale: 1 1; } }
+    /* Mobile hero photo drifts and dims slightly as it scrolls away */
+    .drift {
+      animation: drift linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 100%;
+    }
+    @keyframes drift { to { transform: translateY(12%) scale(1.06); filter: brightness(0.7); } }
   }
-}
-
-/* Lenis */
-html.lenis, html.lenis body { height: auto; }
-.lenis.lenis-smooth { scroll-behavior: auto !important; }
-.lenis.lenis-stopped { overflow: hidden; }
-
-/* Chapter backgrounds: every chapter paints its own solid colour (no muddy
-   in-between blends). On the home page the pole canvas (z 1, inside <main>)
-   floats above these backgrounds and below the content (z 2). */
-[data-bg='ink'] { background-color: var(--color-ink); }
-[data-bg='wine'] { background-color: var(--color-wine-deep); }
-[data-bg='petal'] { background-color: var(--color-petal); }
-[data-bg='blush'] { background-color: var(--color-blush); }
-main:has(> [data-pole-host]) > section > :not(.section-deco) {
-  position: relative;
-  z-index: 2;
-}
-.section-deco {
-  z-index: 0;
-}
-
-/* Brand photo treatment: unifies mixed photos into the wine/blush palette */
-.tone {
-  position: relative;
-  isolation: isolate;
-}
-.tone img {
-  display: block;
-  filter: grayscale(1) contrast(1.06) brightness(0.98);
-}
-.tone::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(160deg, var(--color-rose), var(--color-wine));
-  mix-blend-mode: multiply;
-  opacity: 0.55;
-  pointer-events: none;
-}
-.tone-card::after {
-  z-index: -5;
-}
-
-/* ---------- Page chrome: grain, progress line, cursor ----------
-   z-index scale (keep to these steps):
-     0    section decoration layers (.section-deco)
-     1    <main> and footer; inside <main> on the home page: the 3D canvas
-     2    section content above the canvas (home page)
-     50   top bar
-     55   full-screen menu
-     60   bottom pill nav
-     90   grain overlay (pointer-events: none)
-     95   scroll progress line
-     100  custom cursor, skip link                                         */
-.grain {
-  position: fixed;
-  inset: -50%;
-  z-index: 90;
-  pointer-events: none;
-  opacity: 0.06;
-  mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-.progress-line {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 95;
-  height: 1px;
-  background: var(--color-rose);
-  transform-origin: left;
-  transform: scaleX(var(--p, 0));
-  pointer-events: none;
-}
-
-.cursor {
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 100;
-  pointer-events: none;
-  display: none;
-}
-.has-cursor .cursor {
-  display: block;
-}
-.has-cursor,
-.has-cursor a,
-.has-cursor button,
-.has-cursor label,
-.has-cursor summary {
-  cursor: none;
-}
-.has-cursor input,
-.has-cursor textarea,
-.has-cursor select {
-  cursor: auto;
-}
-.cursor-dot {
-  position: absolute;
-  left: -24px;
-  top: -24px;
-  width: 48px;
-  height: 48px;
-  border-radius: 999px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transform: scale(0.125);
-  background: var(--color-rose);
-  border: 1px solid var(--color-rose);
-  transition: transform 0.45s var(--ease-out), background-color 0.3s var(--ease-snap), opacity 0.3s;
-}
-.cursor-label {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--color-rose);
-  opacity: 0;
-  transition: opacity 0.2s;
-}
-.cursor.is-active .cursor-dot {
-  transform: scale(1);
-  background: color-mix(in srgb, var(--color-ink) 35%, transparent);
-  backdrop-filter: blur(4px);
-}
-.cursor.is-active .cursor-label {
-  opacity: 1;
-  transition-delay: 0.1s;
-}
-.cursor.is-hidden .cursor-dot {
-  opacity: 0;
-}
-
-/* Infinite marquee (stops under reduced motion through the rule above) */
-.marquee-track {
-  display: flex;
-  width: max-content;
-  animation: marquee 38s linear infinite;
-}
-@keyframes marquee {
-  to { transform: translateX(-50%); }
+  .hero-in > * { animation: rise 1.1s var(--ease-silk) both; }
+  .hero-in > *:nth-child(2) { animation-delay: 0.12s; }
+  .hero-in > *:nth-child(3) { animation-delay: 0.24s; }
+  .hero-in > *:nth-child(4) { animation-delay: 0.36s; }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+  .photo-in { animation: photo 1.6s var(--ease-silk) both; }
+  @keyframes photo { from { clip-path: inset(100% 0 0 0); transform: scale(1.08); } to { clip-path: inset(0 0 0 0); } }
 }

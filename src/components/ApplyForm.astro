@@ -1,0 +1,140 @@
+---
+import { site } from '../lib/site';
+const { contact } = site;
+const types = [
+  { value: 'intensive', label: 'The course' },
+  { value: 'workshop', label: 'A workshop' },
+  { value: 'studio', label: 'Hosting at my studio' },
+];
+---
+
+<form action="/api/apply" method="post" class="max-w-2xl" data-apply data-email={contact.email} novalidate>
+  <fieldset>
+    <legend class="label text-muted">I’m interested in</legend>
+    <div class="mt-4 flex flex-wrap gap-2">
+      {types.map((t, i) => (
+        <label class="choice">
+          <input type="radio" name="type" value={t.value} checked={i === 0} />
+          <span>{t.label}</span>
+        </label>
+      ))}
+    </div>
+  </fieldset>
+  <input type="hidden" name="workshop" value="" />
+
+  <div class="mt-10 grid gap-x-8 gap-y-8 sm:grid-cols-2">
+    <label class="block">
+      <span class="label text-muted">Name</span>
+      <input class="field mt-1" name="name" autocomplete="name" required maxlength="120" />
+    </label>
+    <label class="block">
+      <span class="label text-muted">Email</span>
+      <input class="field mt-1" type="email" name="email" autocomplete="email" required maxlength="200" />
+    </label>
+    <label class="block">
+      <span class="label text-muted">Instagram <span class="font-normal normal-case tracking-normal">(optional)</span></span>
+      <input class="field mt-1" name="instagram" placeholder="@" maxlength="120" />
+    </label>
+    <label class="block">
+      <span class="label text-muted">City</span>
+      <input class="field mt-1" name="city" autocomplete="address-level2" required maxlength="120" />
+    </label>
+    <label class="block" data-for="intensive workshop">
+      <span class="label text-muted">Your experience</span>
+      <select class="field mt-1" name="experience">
+        <option value="">Choose one</option>
+        <option>Heels</option>
+        <option>Pole</option>
+        <option>Heels and pole</option>
+        <option>I already teach</option>
+      </select>
+    </label>
+    <label class="block" data-for="studio" hidden>
+      <span class="label text-muted">Studio name</span>
+      <input class="field mt-1" name="studio" maxlength="160" />
+    </label>
+    <label class="block sm:col-span-2">
+      <span class="label text-muted">Message <span class="font-normal normal-case tracking-normal">(optional)</span></span>
+      <textarea class="field mt-1 min-h-28 resize-y" name="message" rows="3" maxlength="4000" placeholder="Anything you’d like me to know"></textarea>
+    </label>
+  </div>
+
+  <!-- Bots fill in hidden fields -->
+  <div class="hidden" aria-hidden="true"><input name="company_url" tabindex="-1" autocomplete="off" /></div>
+
+  <label class="mt-8 flex items-start gap-3 text-[0.95rem] text-muted">
+    <input type="checkbox" name="consent" required class="mt-1 size-4 accent-wine" />
+    <span>You can use my details to reply to me. <a class="link text-char" href="/privacy">Privacy policy</a></span>
+  </label>
+
+  <div class="mt-10 flex flex-wrap items-center gap-x-6 gap-y-4">
+    <button type="submit" class="btn btn-wine disabled:opacity-60" data-submit>Send <span class="arrow" aria-hidden="true">→</span></button>
+    <p class="text-[0.95rem] text-muted">
+      Or write to <a class="link text-char" href={`mailto:${contact.email}`}>{contact.email}</a>
+    </p>
+  </div>
+  <p class="mt-6 min-h-6 text-[0.95rem] font-medium text-wine" role="status" aria-live="polite" data-status></p>
+</form>
+
+<div class="max-w-xl border-l border-wine pl-6" data-done hidden tabindex="-1">
+  <p class="display text-5xl text-wine">Thank you</p>
+  <p class="mt-4 text-lg">I’ve got your message and I’ll read it personally. Expect a reply from {contact.email} within a few days.</p>
+</div>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-apply]')!;
+  const done = document.querySelector<HTMLElement>('[data-done]')!;
+  const status = form.querySelector<HTMLElement>('[data-status]')!;
+  const submit = form.querySelector<HTMLButtonElement>('[data-submit]')!;
+  const workshopField = form.elements.namedItem('workshop') as HTMLInputElement;
+
+  const showFor = (type: string) => {
+    form.querySelectorAll<HTMLElement>('[data-for]').forEach((el) => {
+      el.hidden = !el.dataset.for!.split(' ').includes(type);
+    });
+    (form.elements.namedItem('studio') as HTMLInputElement).required = type === 'studio';
+  };
+  form.addEventListener('change', (e) => {
+    const t = e.target as HTMLInputElement;
+    if (t.name === 'type') {
+      showFor(t.value);
+      if (t.value !== 'workshop') workshopField.value = '';
+    }
+  });
+
+  // "Book" and "Invite me to your studio" links preselect the right option
+  document.querySelectorAll<HTMLElement>('[data-pick]').forEach((a) =>
+    a.addEventListener('click', () => {
+      const radio = form.querySelector<HTMLInputElement>(`input[name="type"][value="${a.dataset.pick}"]`);
+      if (radio) { radio.checked = true; showFor(radio.value); }
+      workshopField.value = a.dataset.workshop ?? '';
+    }),
+  );
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    status.textContent = '';
+    if (!form.checkValidity()) {
+      const bad = form.querySelector<HTMLInputElement>(':invalid');
+      status.textContent = bad?.name === 'consent' ? 'Please tick the box so I can reply to you.' : 'Please fill in your name, a valid email and your city.';
+      bad?.focus();
+      return;
+    }
+    submit.disabled = true;
+    status.textContent = 'Sending…';
+    try {
+      const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { accept: 'application/json' } });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'not-sent');
+      form.hidden = true;
+      done.hidden = false;
+      done.focus();
+    } catch (err) {
+      const msg = err instanceof Error && err.message !== 'not-sent' && !err.message.includes('JSON') ? err.message : '';
+      const mail = form.dataset.email!;
+      const link = Object.assign(document.createElement('a'), { href: `mailto:${mail}`, className: 'link', textContent: mail });
+      status.replaceChildren(`${msg || 'Your message couldn’t be sent right now.'} Please write to `, link, ' instead.');
+      submit.disabled = false;
+    }
+  });
+</script>

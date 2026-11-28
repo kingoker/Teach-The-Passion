@@ -1,0 +1,11 @@
+# Old pages of the multi-page site and of the Wix site now live on the one-page site
+/intensive        /#course     301
+/about            /#about      301
+/faq              /#faq        301
+/studios          /#workshops  301
+/workshops        /#workshops  301
+/workshops/*      /#workshops  301
+/apply            /#apply      301
+/apply/thanks     /thanks      301
+/blank            /#workshops  301
+/_paylink/*       /#dates      302

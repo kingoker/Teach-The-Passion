@@ -1,5 +1,5 @@
 # Sveltia CMS: edit workshops, reviews and course settings at /admin.
-# Changes are saved as commits to GitHub; Vercel then rebuilds the site (about 1 minute).
+# Changes are saved as commits to GitHub; Cloudflare Pages then rebuilds the site (about 1 minute).
 backend:
   name: github
   repo: kingoker/Teach-The-Passion

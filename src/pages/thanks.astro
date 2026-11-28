@@ -1,0 +1,12 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../lib/site';
+---
+<Base title="Thank you | Teach the Passion" description="Your message has been sent." noindex>
+  <main id="main" class="mx-auto flex min-h-[80svh] max-w-3xl flex-col justify-center px-5 sm:px-8">
+    <p class="label text-wine">Sent</p>
+    <h1 class="display mt-6 text-[clamp(3rem,10vw,6rem)]">Thank you</h1>
+    <p class="mt-6 max-w-md text-muted">I’ve got your message and I’ll read it personally. Expect a reply from {site.contact.email} within a few days.</p>
+    <p class="mt-10"><a href="/" class="btn btn-line">Back to the homepage</a></p>
+  </main>
+</Base>

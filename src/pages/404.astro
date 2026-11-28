@@ -1,12 +1,11 @@
 ---
 import Base from '../layouts/Base.astro';
-import PageHead from '../components/PageHead.astro';
 ---
 <Base title="Page not found | Teach the Passion" description="This page doesn’t exist." noindex>
-  <PageHead eyebrow="404" title="Lost the count" lead="This page doesn’t exist, or it moved when the site was rebuilt.">
-    <div class="mt-10 flex flex-wrap gap-3">
-      <a href="/" class="btn btn-wine">Homepage</a>
-      <a href="/workshops" class="btn btn-line">Workshops</a>
-    </div>
-  </PageHead>
+  <main id="main" class="mx-auto flex min-h-[80svh] max-w-3xl flex-col justify-center px-5 sm:px-8">
+    <p class="label text-wine">404</p>
+    <h1 class="display mt-6 text-[clamp(3rem,10vw,6rem)]">Lost the count</h1>
+    <p class="mt-6 max-w-md text-muted">This page doesn’t exist, or it moved when the site became one page.</p>
+    <p class="mt-10"><a href="/" class="btn btn-wine">Back to the homepage</a></p>
+  </main>
 </Base>

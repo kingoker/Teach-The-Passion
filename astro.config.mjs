@@ -1,11 +1,10 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
-import vercel from '@astrojs/vercel';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 
 /**
- * Dev only: serve public/admin/index.html (Sveltia CMS) for /admin and /admin/, as Vercel does in production
+ * Dev only: serve public/admin/index.html (Sveltia CMS) for /admin and /admin/, as Cloudflare Pages does in production
  * @type {import('astro').AstroIntegration}
  */
 const adminIndex = {
@@ -21,10 +20,11 @@ const adminIndex = {
   },
 };
 
+// Static site for Cloudflare Pages (free). The application form is handled by functions/api/apply.ts.
 export default defineConfig({
   site: 'https://www.teachthepassion.com',
   output: 'static',
-  adapter: vercel(),
-  integrations: [adminIndex, sitemap({ filter: (page) => !page.includes('/admin') && !page.includes('/apply/thanks') })],
+  trailingSlash: 'ignore',
+  integrations: [adminIndex, sitemap({ filter: (page) => !page.includes('/admin') && !page.includes('/thanks') })],
   vite: { plugins: [tailwindcss()] },
 });
