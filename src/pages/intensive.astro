@@ -6,30 +6,14 @@ import Modules from '../components/Modules.astro';
 import Journey from '../components/Journey.astro';
 import FinalCta from '../components/FinalCta.astro';
 import Reviews from '../components/Reviews.astro';
-import inverted from '../assets/photos/09-pole-inverted.jpg';
+import ReelCards from '../components/ReelCards.astro';
+import inverted from '../assets/photos/11-anastasia-inverted-red.jpg';
 import heels from '../assets/photos/03-heels-platform.jpg';
 import { included } from '../data/course';
-import { site, intakeDates, euro, applyHref } from '../lib/site';
+import { site, intakeDates, applyHref, monoRange } from '../lib/site';
+import Pricing from '../components/Pricing.astro';
 
-const { pricing, intake } = site;
-const plans = [
-  ...(pricing.earlyBird.enabled
-    ? [{
-        name: 'Early bird',
-        price: euro(pricing.earlyBird.price),
-        was: euro(pricing.full),
-        note: pricing.earlyBird.until ? `One payment, until ${pricing.earlyBird.until}` : 'One payment, for a limited time',
-        featured: true,
-      }]
-    : []),
-  { name: 'Pay in full', price: euro(pricing.full), note: 'One payment', featured: !pricing.earlyBird.enabled },
-  {
-    name: 'Pay in 3 parts',
-    price: euro(pricing.installments.first),
-    note: `Then ${pricing.installments.rest.map(euro).join(' and ')}. Total ${euro(pricing.installments.first + pricing.installments.rest.reduce((a, b) => a + b, 0))}`,
-  },
-  { name: 'Reserve with a deposit', price: euro(pricing.deposit), note: `The rest is due ${pricing.balanceDue}` },
-];
+const { intake } = site;
 ---
 
 <Base
@@ -37,7 +21,8 @@ const plans = [
   description={`A one-week, in-person heels pole instructor course in Amsterdam. 8 sessions, 16 hours, max ${intake.spotsTotal} dancers, teaching practice and a certificate. Next group ${intakeDates}.`}
 >
   <PageHead
-    eyebrow={`The intensive · ${intakeDates}`}
+    eyebrow="The intensive"
+    meta={`${monoRange(intake.startDate, intake.endDate)} · ${intake.city} · max ${intake.spotsTotal} dancers · 8 sessions · 16 h`}
     title="From dancer to confident instructor"
     lead="One week in person in Amsterdam. You learn how to teach, not only how to dance: class structure, cueing, musicality, choreography and real practice leading a group."
   >
@@ -50,22 +35,23 @@ const plans = [
   <!-- What's included -->
   <section class="mx-auto max-w-[90rem] px-5 pb-28 sm:px-8" aria-labelledby="inc-h">
     <div class="grid gap-12 lg:grid-cols-[1fr_1.2fr] lg:items-start">
-      <figure class="tone relative overflow-hidden rounded-[2rem] lg:sticky lg:top-28" data-reveal>
-        <Image src={inverted} alt="A dancer in an inverted pose on the pole" widths={[480, 800, 1100]} sizes="(min-width: 1024px) 40vw, 100vw" class="aspect-[4/5] w-full object-cover" />
+      <figure class="relative overflow-hidden rounded-[1.25rem] lg:sticky lg:top-24" data-reveal>
+        <Image src={inverted} alt="Anastasia upside down on the pole in red boots at a festival" widths={[480, 800, 1100]} sizes="(min-width: 1024px) 40vw, 100vw" class="aspect-[4/5] w-full object-cover" />
       </figure>
       <div>
         <p class="eyebrow text-wine" data-reveal>What’s included</p>
-        <h2 id="inc-h" class="display mt-5 text-5xl sm:text-6xl" data-reveal="1">Everything you need to lead your first class</h2>
-        <dl class="mt-10 divide-y divide-dust/30 border-y border-dust/30">
+        <h2 id="inc-h" class="display mt-5 text-[clamp(3rem,5.5vw,5.5rem)]">Everything you need to lead your first class</h2>
+        <ol class="ledger mt-12">
           {
             included.map((item, i) => (
-              <div class="grid gap-1 py-5 sm:grid-cols-[1fr_1.2fr] sm:gap-6" data-reveal={String(i % 3)}>
-                <dt class="text-xl font-semibold">{item.label}</dt>
-                <dd class="text-char/75">{item.note}</dd>
-              </div>
+              <li class="grid gap-1 py-6 sm:grid-cols-[3rem_1fr_1.2fr] sm:items-baseline sm:gap-6" data-row>
+                <span class="meta text-wine" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                <p class="text-xl font-semibold">{item.label}</p>
+                <p class="meta text-muted-light normal-case tracking-normal">{item.note}</p>
+              </li>
             ))
           }
-        </dl>
+        </ol>
       </div>
     </div>
   </section>
@@ -74,59 +60,29 @@ const plans = [
 
   <Journey />
 
+  <ReelCards />
+
   <Reviews />
 
-  <!-- Pricing -->
-  <section id="pricing" class="on-dark bg-ink py-24 text-blush sm:py-32" data-dark-zone aria-labelledby="pricing-h">
-    <div class="mx-auto max-w-[90rem] px-5 sm:px-8">
-      <p class="eyebrow text-rose" data-reveal>Investment</p>
-      <h2 id="pricing-h" class="display mt-5 text-5xl sm:text-7xl" data-reveal="1">Choose how you pay</h2>
-      <p class="mt-6 max-w-xl text-blush/80" data-reveal="2">
-        Apply first. Once we’ve talked and your place is confirmed, you choose the payment option that suits you and I send you the link.
-      </p>
-      <ul class="mt-14 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {
-          plans.map((plan, i) => (
-            <li
-              class:list={['flex flex-col rounded-[2rem] p-8', plan.featured ? 'bg-rose text-ink' : 'ring-1 ring-blush/20']}
-              data-reveal={String(i)}
-            >
-              <p class="eyebrow opacity-80">{plan.name}</p>
-              <p class="mt-8 flex items-baseline gap-3">
-                <span class="text-5xl font-light tracking-tight">{plan.price}</span>
-                {plan.was && <s class="opacity-60">{plan.was}</s>}
-              </p>
-              <p class="mt-4 text-sm opacity-80">{plan.note}</p>
-            </li>
-          ))
-        }
-      </ul>
-      <div class="mt-12 flex flex-col gap-6 sm:flex-row sm:items-center" data-reveal>
-        <a href={applyHref('intensive')} class="btn btn-rose">Apply now</a>
-        <p class="text-sm text-blush/70">
-          Not sure which option is right for you? Email me at <a class="link" href={`mailto:${site.contact.email}`}>{site.contact.email}</a>
-        </p>
-      </div>
-    </div>
-  </section>
+  <Pricing />
 
   <!-- Practical -->
   <section class="mx-auto max-w-[90rem] px-5 py-28 sm:px-8 sm:py-36" aria-labelledby="prac-h">
     <div class="grid gap-12 lg:grid-cols-[1.2fr_1fr]">
       <div>
         <p class="eyebrow text-wine" data-reveal>Good to know</p>
-        <h2 id="prac-h" class="display mt-5 text-5xl sm:text-6xl" data-reveal="1">The practical side</h2>
-        <dl class="mt-10 grid gap-x-10 gap-y-8 sm:grid-cols-2">
-          <div data-reveal><dt class="font-semibold">Where</dt><dd class="mt-1 text-char/75">A studio in {intake.city}. You get the exact address after you’re accepted.</dd></div>
-          <div data-reveal="1"><dt class="font-semibold">Language</dt><dd class="mt-1 text-char/75">The course is taught in English.</dd></div>
-          <div data-reveal><dt class="font-semibold">Who can join</dt><dd class="mt-1 text-char/75">Dancers aged 18+ with a base in heels and/or pole.</dd></div>
-          <div data-reveal="1"><dt class="font-semibold">What to bring</dt><dd class="mt-1 text-char/75">Heels, knee pads, a towel and water. No need to own a pole.</dd></div>
-          <div data-reveal><dt class="font-semibold">Attendance</dt><dd class="mt-1 text-char/75">Please plan to be at every session: the practice and feedback happen in the room.</dd></div>
-          <div data-reveal="1"><dt class="font-semibold">Certificate</dt><dd class="mt-1 text-char/75">You receive it after the final assessment.</dd></div>
+        <h2 id="prac-h" class="display mt-5 text-[clamp(3rem,5.5vw,5.5rem)]">The practical side</h2>
+        <dl class="mt-12 grid gap-x-10 sm:grid-cols-2">
+          <div class="border-t border-char/15 py-6" data-row><dt class="eyebrow text-wine">Where</dt><dd class="mt-2 text-char/80">A studio in {intake.city}. You get the exact address after you’re accepted.</dd></div>
+          <div class="border-t border-char/15 py-6" data-row><dt class="eyebrow text-wine">Language</dt><dd class="mt-2 text-char/80">The course is taught in English.</dd></div>
+          <div class="border-t border-char/15 py-6" data-row><dt class="eyebrow text-wine">Who can join</dt><dd class="mt-2 text-char/80">Dancers aged 18+ with a base in heels and/or pole.</dd></div>
+          <div class="border-t border-char/15 py-6" data-row><dt class="eyebrow text-wine">What to bring</dt><dd class="mt-2 text-char/80">Heels, knee pads, a towel and water. No need to own a pole.</dd></div>
+          <div class="border-t border-char/15 py-6" data-row><dt class="eyebrow text-wine">Attendance</dt><dd class="mt-2 text-char/80">Please plan to be at every session: the practice and feedback happen in the room.</dd></div>
+          <div class="border-t border-char/15 py-6" data-row><dt class="eyebrow text-wine">Certificate</dt><dd class="mt-2 text-char/80">You receive it after the final assessment.</dd></div>
         </dl>
-        <a href="/faq" class="link mt-10 inline-block font-semibold">More questions answered in the FAQ</a>
+        <a href="/faq" class="link tap mt-8 font-semibold">More questions answered in the FAQ</a>
       </div>
-      <figure class="tone overflow-hidden rounded-[2rem]" data-reveal>
+      <figure class="tone overflow-hidden rounded-[1.25rem]" data-reveal>
         <Image src={heels} alt="Platform heels on the studio floor" widths={[480, 800]} sizes="(min-width: 1024px) 40vw, 100vw" class="aspect-[4/5] w-full object-cover" />
       </figure>
     </div>

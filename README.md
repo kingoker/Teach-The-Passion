@@ -11,6 +11,7 @@ npm install
 npm run dev      # http://localhost:4321
 npm run build    # сборка в .vercel/output
 npm run check    # проверка типов
+npm run media    # подготовить видео из ../media/instagram (см. «Видео»)
 ```
 
 ## Структура
@@ -27,6 +28,24 @@ npm run check    # проверка типов
 | `src/scripts/motion.ts` | Плавный скролл, появление блоков, горизонтальная лента модулей, таймер |
 | `public/admin/` | Sveltia CMS |
 | `src/assets/photos/` | **Временные** фото с Unsplash, заменить на фото Насти с теми же именами файлов |
+
+## Видео
+
+Блоки с рилсами («Inside the course» на `/intensive`, видео-отзыв Johanne, фон финального CTA, видео на `/about`) уже на сайте. Пока видеофайлов нет, они показывают обложки из Instagram со ссылкой «Watch on Instagram».
+
+Чтобы включить видео:
+
+1. Положить файлы в папку `media/instagram/` рядом с репозиторием (не внутрь него) с такими именами:
+   - `studio-dance-warm.mp4`: фон финального CTA (берётся 9 секунд, без звука)
+   - `review-johanne.mp4`: видео-отзыв на главной и на `/intensive`
+   - `reel-want-to-teach.mp4`, `reel-lesson-1.mp4`, `reel-great-dancer.mp4`: карточки «Inside the course»
+   - `bw-pole-portrait.mp4`: маленькое видео рядом с цитатой на `/about`
+2. Запустить `npm run media` (нужен ffmpeg: `brew install ffmpeg`). Скрипт `scripts/prepare-media.sh` сжимает видео и делает обложки в `public/video/`. Отсутствующие файлы пропускает.
+3. Перезапустить dev-сервер (`npx astro dev stop && npm run dev`) или пересобрать сайт: компоненты проверяют наличие файлов при сборке.
+
+Настройки: `MEDIA_DIR=/другая/папка npm run media`, `BG_START=4 npm run media` (с какой секунды брать фон, по умолчанию 2), `BG_LENGTH=10` (длина фона).
+
+Обложки рилсов лежат в `src/assets/reels/` (360×640 из Instagram), для Lesson 1 временно стоит `09-pole-inverted.jpg`. Когда появятся оригиналы, их можно заменить файлами с теми же именами.
 
 ## Переменные окружения (Vercel → Settings → Environment Variables)
 

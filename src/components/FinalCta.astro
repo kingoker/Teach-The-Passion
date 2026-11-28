@@ -1,31 +1,79 @@
 ---
 import { Image } from 'astro:assets';
 import bg from '../assets/photos/08-silhouette-burgundy.jpg';
-import { site, applyHref, intakeDates } from '../lib/site';
+import { site, applyHref, intakeDates, monoRange } from '../lib/site';
+import { hasVideo, videoSrc, videoPoster } from '../lib/video';
 interface Props {
   title?: string;
   text?: string;
+  /** Home page: the pole returns to the centre, so the backdrop stays faint */
+  scene?: string;
 }
 const {
   title = 'Ready to teach the passion?',
   text = 'If teaching has been on your mind for a while, you don’t have to figure it out alone. I’ll guide you with a clear structure, kind coaching and honest feedback, so you can grow into the instructor you want to be.',
+  scene,
 } = Astro.props;
+const bgVideo = hasVideo('bg-studio');
+const onStage = Boolean(scene);
+const words = Array.from({ length: 4 });
 ---
 
-<section class="on-dark relative isolate overflow-hidden bg-wine-deep text-blush" data-dark-zone aria-labelledby="cta-h">
-  <div aria-hidden="true" class="absolute inset-0 -z-10 overflow-hidden">
-    <Image src={bg} alt="" widths={[640, 1200, 1800]} sizes="100vw" class="h-[120%] w-full object-cover opacity-45 mix-blend-luminosity" data-parallax="6" />
-    <div class="absolute inset-0 bg-gradient-to-t from-ink via-ink/60 to-wine-deep/40"></div>
+<section
+  class="on-dark relative overflow-hidden text-blush"
+  data-dark-zone
+  data-bg="ink"
+  data-scene={scene}
+  data-mobile-pole
+  data-scene-early={onStage ? '' : undefined}
+  aria-labelledby="cta-h"
+>
+  <div aria-hidden="true" class="section-deco absolute inset-0 overflow-hidden">
+    <Image src={bg} alt="" widths={[640, 1200, 1800]} sizes="100vw" class:list={['h-[120%] w-full object-cover mix-blend-luminosity', onStage ? 'opacity-20' : 'opacity-45', bgVideo && 'md:hidden']} data-parallax="6" />
+    {
+      bgVideo && (
+        <video data-cta-video class:list={['absolute inset-0 hidden h-full w-full object-cover mix-blend-luminosity md:block', onStage ? 'opacity-25' : 'opacity-45']} poster={videoPoster('bg-studio')} muted loop playsinline preload="none" data-src={videoSrc('bg-studio')} />
+      )
+    }
+    <div class="absolute inset-0 bg-gradient-to-t from-ink via-ink/50 to-transparent"></div>
   </div>
-  <div class="mx-auto max-w-[90rem] px-5 py-28 sm:px-8 sm:py-40">
-    <h2 id="cta-h" class="display max-w-5xl text-[clamp(3.2rem,9vw,8.5rem)]" data-reveal>{title}</h2>
-    <p class="mt-8 max-w-xl text-lg text-blush/85" data-reveal="1">{text}</p>
-    <div class="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4" data-reveal="2">
-      <a href={applyHref('intensive')} class="btn btn-rose">Apply now</a>
-      <p class="text-sm text-blush/70">
+
+  <!-- Marquee: TEACH THE PASSION in huge outlined Masvol -->
+  <div aria-hidden="true" class="relative z-[2] pt-28 sm:pt-36">
+    <div class="marquee-track display outline-text text-[clamp(6rem,17vw,17rem)] leading-none text-rose/70">
+      {words.map(() => <span class="shrink-0 pr-[0.4em]">Teach the Passion ·</span>)}
+      {words.map(() => <span class="shrink-0 pr-[0.4em]">Teach the Passion ·</span>)}
+    </div>
+  </div>
+
+  <div class="relative z-[2] mx-auto grid max-w-[90rem] gap-10 px-5 pt-16 pb-32 sm:px-8 sm:pb-40 lg:grid-cols-[1fr_auto] lg:items-end">
+    <div>
+      <p class="meta text-rose" data-reveal>{monoRange(site.intake.startDate, site.intake.endDate)} · {site.intake.city} · max {site.intake.spotsTotal} dancers</p>
+      <h2 id="cta-h" class="display mt-6 max-w-4xl text-[clamp(3rem,7vw,7rem)]">{title}</h2>
+      <p class="mt-8 max-w-xl text-lg text-blush/85" data-reveal="1">{text}</p>
+    </div>
+    <div class="flex flex-col gap-5 lg:items-end lg:text-right" data-reveal="2">
+      <a href={applyHref('intensive')} class="btn btn-rose !px-10 !py-5">Apply now</a>
+      <p class="text-[0.9375rem] text-muted-dark">
         Next group: {intakeDates}, {site.intake.city}.<br />
         Questions? <a class="link" href={`mailto:${site.contact.email}`}>{site.contact.email}</a>
       </p>
     </div>
   </div>
 </section>
+
+<script>
+  // Background video only on larger screens, without reduced motion or save-data; otherwise the poster/photo stays.
+  const v = document.querySelector<HTMLVideoElement>('[data-cta-video]');
+  const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+  const ok =
+    v &&
+    window.matchMedia('(min-width: 768px)').matches &&
+    !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
+    !conn?.saveData;
+  if (v && ok) {
+    v.src = v.dataset.src!;
+    v.autoplay = true;
+    v.play().catch(() => {});
+  }
+</script>

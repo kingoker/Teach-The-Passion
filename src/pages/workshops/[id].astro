@@ -42,33 +42,33 @@ const eventLd = {
     <div class="prose-ttp text-lg">
       <Content />
     </div>
-    <aside class="h-fit rounded-[2rem] bg-petal p-8 lg:sticky lg:top-28">
+    <aside class="h-fit border-t border-char/20 pt-8 lg:sticky lg:top-24">
       <dl class="grid grid-cols-2 gap-6">
-        <div><dt class="eyebrow text-wine">Date</dt><dd class="mt-1 font-medium">{formatDate(w.date)}</dd></div>
-        <div><dt class="eyebrow text-wine">Time</dt><dd class="mt-1 font-medium">{w.time ?? 'TBA'}</dd></div>
-        <div><dt class="eyebrow text-wine">Length</dt><dd class="mt-1 font-medium">{w.duration}</dd></div>
-        <div><dt class="eyebrow text-wine">Price</dt><dd class="mt-1 font-medium">{w.price ? euro(w.price) : 'TBA'}</dd></div>
+        <div><dt class="eyebrow text-wine">Date</dt><dd class="meta mt-1.5 text-char">{formatDate(w.date)}</dd></div>
+        <div><dt class="eyebrow text-wine">Time</dt><dd class="meta mt-1.5 text-char">{w.time ?? 'TBA'}</dd></div>
+        <div><dt class="eyebrow text-wine">Length</dt><dd class="meta mt-1.5 text-char">{w.duration}</dd></div>
+        <div><dt class="eyebrow text-wine">Price</dt><dd class="meta mt-1.5 text-char">{w.price ? euro(w.price) : 'TBA'}</dd></div>
         {w.studio && (
           <div class="col-span-2">
             <dt class="eyebrow text-wine">Studio</dt>
-            <dd class="mt-1 font-medium">
+            <dd class="meta mt-1.5 text-char">
               {w.studioUrl ? <a class="link" href={w.studioUrl} target="_blank" rel="noopener">{w.studio}</a> : w.studio}, {w.city}
             </dd>
           </div>
         )}
-        {w.spots && <div class="col-span-2"><dt class="eyebrow text-wine">Spots</dt><dd class="mt-1 font-medium">{w.spots} places</dd></div>}
+        {w.spots && <div class="col-span-2"><dt class="eyebrow text-wine">Spots</dt><dd class="meta mt-1.5 text-char">{w.spots} places</dd></div>}
       </dl>
       {
         isPast ? (
-          <p class="mt-8 text-char/75">This workshop has taken place. <a class="link" href="/workshops">See upcoming dates</a>.</p>
+          <p class="mt-8 text-muted-light">This workshop has taken place. <a class="link" href="/workshops">See upcoming dates</a>.</p>
         ) : (
           <>
             <a href={applyHref('workshop', workshop.id)} class="btn btn-wine mt-8 w-full">Reserve a spot</a>
-            <p class="mt-4 text-sm text-char/70">You’ll get a confirmation email with the payment link. Your spot is held once payment is made.</p>
+            <p class="mt-4 text-[0.9375rem] text-muted-light">You’ll get a confirmation email with the payment link. Your spot is held once payment is made.</p>
           </>
         )
       }
-      <p class="mt-6 text-sm text-char/70">Questions? <a class="link" href={`mailto:${site.contact.email}`}>{site.contact.email}</a></p>
+      <p class="mt-6 text-[0.9375rem] text-muted-light">Questions? <a class="link" href={`mailto:${site.contact.email}`}>{site.contact.email}</a></p>
     </aside>
   </section>
 </Base>

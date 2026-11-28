@@ -1,0 +1,97 @@
+---
+import { Image } from 'astro:assets';
+import type { Reel } from '../data/reels';
+interface Props {
+  reel: Reel;
+  class?: string;
+  /** Override the visible caption (defaults to reel.title). */
+  caption?: string;
+  [attr: `data-${string}`]: string | undefined;
+}
+const { reel, class: cls = '', caption = reel.title, ...rest } = Astro.props;
+---
+
+<figure class:list={['reel-card', cls]} data-reel={reel.hasVideo ? '' : undefined} {...rest}>
+  <div class="relative isolate aspect-[9/16] overflow-hidden rounded-[1.25rem] bg-ink text-blush">
+  <Image src={reel.poster} alt="" widths={[360, 540]} sizes="(min-width: 1024px) 26vw, 75vw" class="absolute inset-0 -z-10 h-full w-full object-cover" loading="lazy" />
+  {
+    reel.hasVideo && (
+      <video class="absolute inset-0 -z-10 h-full w-full object-cover" src={reel.video} muted loop playsinline preload="none" aria-label={reel.title} />
+    )
+  }
+
+  {
+    reel.hasVideo && (
+      <>
+        <button type="button" data-reel-play hidden class="absolute inset-0 m-auto flex h-16 w-16 items-center justify-center rounded-full bg-blush/90 text-ink shadow-lg" aria-label={`Play video: ${reel.title}`}>
+          <svg aria-hidden="true" viewBox="0 0 24 24" class="ml-1 h-6 w-6" fill="currentColor"><path d="M7 4.5v15l13-7.5z" /></svg>
+        </button>
+        <button type="button" data-reel-sound class="absolute top-4 right-4 flex h-11 w-11 items-center justify-center rounded-full bg-ink/55 text-blush backdrop-blur transition-colors hover:bg-ink/80" aria-label={`Turn sound on: ${reel.title}`} aria-pressed="false">
+          <svg data-icon-off aria-hidden="true" viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" /><path d="m22 9-6 6M16 9l6 6" /></svg>
+          <svg data-icon-on aria-hidden="true" viewBox="0 0 24 24" class="hidden h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" /><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" /></svg>
+        </button>
+      </>
+    )
+  }
+  </div>
+  <figcaption class="px-2 pt-5">
+    <p class="eyebrow text-muted-light">{reel.label}</p>
+    <p class="mt-2 text-xl leading-snug font-semibold">{caption}</p>
+    {
+      !reel.hasVideo && (
+        <a href={reel.instagram} target="_blank" rel="noopener" class="link tap mt-1 gap-1.5 text-[0.9375rem] font-semibold">
+          Watch on Instagram<span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span>
+        </a>
+      )
+    }
+  </figcaption>
+</figure>
+
+<script>
+  // Autoplay muted reels while on screen; pause when they leave. Reduced motion: wait for a tap.
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const cards = document.querySelectorAll<HTMLElement>('[data-reel]');
+
+  const io = reduced
+    ? null
+    : new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) {
+            const v = e.target.querySelector('video');
+            if (!v) continue;
+            if (e.isIntersecting) {
+              v.preload = 'auto';
+              v.play().catch(() => {});
+            } else v.pause();
+          }
+        },
+        { threshold: 0.5 },
+      );
+
+  cards.forEach((card) => {
+    const video = card.querySelector('video');
+    const sound = card.querySelector<HTMLButtonElement>('[data-reel-sound]');
+    const play = card.querySelector<HTMLButtonElement>('[data-reel-play]');
+    if (!video) return;
+    const title = video.getAttribute('aria-label') ?? 'video';
+
+    if (reduced && play) {
+      play.hidden = false;
+      play.addEventListener('click', () => {
+        play.hidden = true;
+        video.controls = true;
+        video.play().catch(() => {});
+      });
+    } else io?.observe(card);
+
+    sound?.addEventListener('click', () => {
+      video.muted = !video.muted;
+      const on = !video.muted;
+      sound.setAttribute('aria-pressed', String(on));
+      sound.setAttribute('aria-label', `${on ? 'Mute' : 'Turn sound on'}: ${title}`);
+      sound.querySelector('[data-icon-on]')?.classList.toggle('hidden', !on);
+      sound.querySelector('[data-icon-off]')?.classList.toggle('hidden', on);
+      if (on && video.paused) video.play().catch(() => {});
+    });
+  });
+</script>

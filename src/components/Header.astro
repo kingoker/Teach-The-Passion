@@ -3,139 +3,233 @@ import Logo from './Logo.astro';
 import { applyHref } from '../lib/site';
 
 interface Props {
+  /** Colour of the wordmark over the top of the page */
   tone?: 'dark' | 'light';
 }
 const { tone = 'light' } = Astro.props;
 
 const nav = [
-  { href: '/intensive', label: 'The intensive' },
+  { href: '/intensive', label: 'Intensive' },
   { href: '/workshops', label: 'Workshops' },
-  { href: '/studios', label: 'For studios' },
+  { href: '/studios', label: 'Studios' },
   { href: '/about', label: 'About' },
   { href: '/faq', label: 'FAQ' },
 ];
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isCurrent = (href: string) => path.startsWith(href);
 ---
 
-<header
-  data-header
-  data-tone={tone}
-  class:list={[
-    'group/header fixed inset-x-0 top-0 z-50 transition-[background-color,color,backdrop-filter] duration-500',
-    tone === 'dark' ? 'on-dark text-blush' : 'text-char',
-  ]}
->
-  <div class="mx-auto flex h-18 max-w-[90rem] items-center justify-between gap-6 px-5 sm:px-8">
-    <a href="/" class="flex items-center gap-3" aria-label="Teach the Passion, home">
-      <Logo class="h-9 w-auto" />
-      <span class="display hidden text-lg tracking-[0.12em] sm:inline">Teach the Passion</span>
+<header data-header data-tone={tone} class:list={['topbar fixed inset-x-0 top-0 z-50', tone === 'dark' ? 'is-on-dark' : '']}>
+  <div class="mx-auto flex h-16 max-w-[90rem] items-center justify-between gap-8 px-5 sm:px-8 lg:h-[4.25rem]">
+    <a href="/" class="wordmark flex min-h-11 items-center gap-3" aria-label="Teach the Passion, home">
+      <Logo class="h-8 w-auto" />
+      <span class="display text-[0.95rem] tracking-[0.14em]">Teach the Passion</span>
     </a>
 
-    <nav aria-label="Main" class="hidden lg:block">
-      <ul class="flex items-center gap-8 text-sm font-medium">
+    <!-- Desktop: links and Apply live in the top bar -->
+    <nav aria-label="Main" class="hidden items-center gap-10 lg:flex">
+      <ul class="flex items-center gap-8">
         {
           nav.map((item) => (
             <li>
               <a
                 href={item.href}
-                class:list={['relative py-2 transition-opacity hover:opacity-100', path.startsWith(item.href) ? 'opacity-100' : 'opacity-75']}
-                aria-current={path.startsWith(item.href) ? 'page' : undefined}
+                class:list={['top-link relative block py-2 text-[0.875rem] font-medium', isCurrent(item.href) && 'is-current']}
+                aria-current={isCurrent(item.href) ? 'page' : undefined}
               >
                 {item.label}
-                {path.startsWith(item.href) && <span class="absolute inset-x-0 -bottom-0.5 h-px bg-current" />}
               </a>
             </li>
           ))
         }
       </ul>
+      <a href={applyHref('intensive')} class="btn btn-rose !px-6 !py-2.5 !text-[0.9375rem]" data-magnetic>Apply</a>
     </nav>
-
-    <div class="flex items-center gap-3">
-      <a href={applyHref('intensive')} class:list={['btn !px-5 !py-3 hidden sm:inline-flex', tone === 'dark' ? 'btn-rose' : 'btn-wine']} data-header-cta>Apply now</a>
-      <button
-        type="button"
-        class="relative flex h-11 w-11 items-center justify-center lg:hidden"
-        aria-expanded="false"
-        aria-controls="mobile-menu"
-        data-menu-toggle
-      >
-        <span class="sr-only">Menu</span>
-        <span aria-hidden="true" class="absolute h-px w-6 -translate-y-1 bg-current transition-transform duration-300" data-bar-a></span>
-        <span aria-hidden="true" class="absolute h-px w-6 translate-y-1 bg-current transition-transform duration-300" data-bar-b></span>
-      </button>
-    </div>
-  </div>
-
-  <div id="mobile-menu" class="on-dark fixed inset-0 top-0 -z-10 hidden flex-col bg-ink px-6 pt-28 pb-10 text-blush" data-menu>
-    <nav aria-label="Mobile">
-      <ul class="space-y-1">
-        <li><a href="/" class="display block py-2 text-4xl">Home</a></li>
-        {nav.map((item) => <li><a href={item.href} class="display block py-2 text-4xl">{item.label}</a></li>)}
-      </ul>
-    </nav>
-    <a href={applyHref('intensive')} class="btn btn-rose mt-auto w-full">Apply now</a>
   </div>
 </header>
 
+<!-- Below 1024px: floating pill fixed to the bottom of the viewport -->
+<nav aria-label="Main" class="pill-nav fixed inset-x-0 bottom-4 z-[60] flex justify-center px-4 sm:bottom-6 lg:hidden" data-pill>
+  <div class="pill on-dark flex items-center gap-1 rounded-full p-1.5 text-blush">
+    <button type="button" class="pill-link min-h-11 rounded-full px-5 py-2.5 text-[0.9375rem] font-medium" aria-expanded="false" aria-controls="site-menu" data-menu-toggle>
+      <span data-menu-label>Menu</span>
+    </button>
+    <a href={applyHref('intensive')} class="btn btn-rose !px-5 !py-2.5 !text-[0.9375rem]" data-magnetic>Apply</a>
+  </div>
+</nav>
+
+<!-- Full-screen menu (mobile and tablet) -->
+<div id="site-menu" class="on-dark fixed inset-0 z-[55] hidden flex-col bg-ink px-6 pt-24 pb-28 text-blush" data-menu role="dialog" aria-modal="true" aria-label="Menu">
+  <nav aria-label="Mobile">
+    <ul class="space-y-1">
+      <li><a href="/" class="display block py-2 text-5xl">Home</a></li>
+      {nav.map((item, i) => (
+        <li class="flex items-baseline gap-4">
+          <span class="meta text-muted-dark">{String(i + 1).padStart(2, '0')}</span>
+          <a href={item.href} class="display block py-2 text-5xl" aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+  <a href={applyHref('intensive')} class="btn btn-rose mt-auto w-full">Apply now</a>
+</div>
+
 <style>
-  [data-header].is-scrolled[data-tone='light'] {
-    background-color: color-mix(in srgb, var(--color-blush) 82%, transparent);
-    backdrop-filter: blur(14px);
-  }
-  [data-header].is-scrolled[data-tone='dark'] {
-    background-color: color-mix(in srgb, var(--color-ink) 78%, transparent);
-    backdrop-filter: blur(14px);
-  }
-  /* When the dark-toned header scrolls past the dark hero onto light sections */
-  [data-header].is-on-light[data-tone='dark'] {
+  /* ----- Top bar ----- */
+  .topbar {
     color: var(--color-char);
-    background-color: color-mix(in srgb, var(--color-blush) 82%, transparent);
+    transition: transform 0.6s var(--ease-snap), background-color 0.5s var(--ease-snap), color 0.5s var(--ease-snap), backdrop-filter 0.5s var(--ease-snap);
   }
-  [data-header].is-on-light[data-tone='dark'] [data-header-cta] {
-    background: var(--color-wine);
+  .topbar.is-on-dark {
     color: var(--color-blush);
   }
-  [data-header].menu-open {
-    color: var(--color-blush) !important;
-    background: transparent !important;
-    backdrop-filter: none !important;
+  .topbar.is-scrolled {
+    background-color: color-mix(in srgb, var(--color-blush) 78%, transparent);
+    backdrop-filter: blur(16px) saturate(1.3);
+    -webkit-backdrop-filter: blur(16px) saturate(1.3);
+    box-shadow: inset 0 -1px 0 rgb(54 49 50 / 0.08);
   }
-  [data-header].menu-open [data-menu] {
+  .topbar.is-scrolled.is-on-dark {
+    background-color: color-mix(in srgb, var(--color-ink) 72%, transparent);
+    box-shadow: inset 0 -1px 0 rgb(243 214 218 / 0.08);
+  }
+  .topbar.is-hidden {
+    transform: translateY(-105%);
+  }
+  .topbar:focus-within {
+    transform: none;
+  }
+  /* Below 1024px only the wordmark sits on top: no bar, it just slides away */
+  @media (max-width: 1023px) {
+    .topbar {
+      pointer-events: none;
+    }
+    .topbar .wordmark {
+      pointer-events: auto;
+    }
+    .topbar.is-scrolled,
+    .topbar.is-scrolled.is-on-dark {
+      background: transparent;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      box-shadow: none;
+    }
+  }
+  .top-link {
+    opacity: 0.78;
+    transition: opacity 0.3s var(--ease-snap);
+  }
+  .top-link::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0.15rem;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.3s var(--ease-snap);
+  }
+  .top-link:hover,
+  .top-link.is-current {
+    opacity: 1;
+  }
+  .top-link:hover::after,
+  .top-link.is-current::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+  .pill {
+    background: color-mix(in srgb, var(--color-ink) 72%, transparent);
+    backdrop-filter: blur(16px) saturate(1.3);
+    -webkit-backdrop-filter: blur(16px) saturate(1.3);
+    box-shadow: 0 10px 40px -12px rgb(28 18 20 / 0.5), inset 0 0 0 1px rgb(243 214 218 / 0.08);
+  }
+  .pill-nav {
+    pointer-events: none;
+    transition: transform 0.6s var(--ease-snap);
+  }
+  .pill-nav > * {
+    pointer-events: auto;
+  }
+  .pill-nav.is-hidden {
+    transform: translateY(160%);
+  }
+  .pill-link {
+    color: rgb(243 214 218 / 0.75);
+    transition: color 0.3s var(--ease-snap), background-color 0.3s var(--ease-snap);
+  }
+  .pill-link:hover,
+  .pill-link.is-current {
+    color: var(--color-blush);
+    background: rgb(243 214 218 / 0.1);
+  }
+  .menu-open [data-menu] {
     display: flex;
   }
-  [data-header].menu-open [data-bar-a] {
-    transform: rotate(45deg);
-  }
-  [data-header].menu-open [data-bar-b] {
-    transform: rotate(-45deg);
+  .menu-open .pill-nav {
+    transform: none;
   }
 </style>
 
 <script>
   const header = document.querySelector<HTMLElement>('[data-header]')!;
-  const toggle = header.querySelector<HTMLButtonElement>('[data-menu-toggle]')!;
+  const pill = document.querySelector<HTMLElement>('[data-pill]')!;
+  const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]')!;
+  const menu = document.querySelector<HTMLElement>('[data-menu]')!;
+  const label = toggle.querySelector<HTMLElement>('[data-menu-label]')!;
   const darkZones = () => Array.from(document.querySelectorAll<HTMLElement>('[data-dark-zone]'));
 
+  // Wordmark colour follows the chapter under it; the pill hides on scroll down, shows on scroll up
+  let lastY = window.scrollY;
   const update = () => {
-    header.classList.toggle('is-scrolled', window.scrollY > 24);
-    if (header.dataset.tone === 'dark') {
-      const y = header.offsetHeight / 2;
-      const overDark = darkZones().some((z) => {
-        const r = z.getBoundingClientRect();
-        return r.top <= y && r.bottom >= y;
-      });
-      header.classList.toggle('is-on-light', !overDark);
+    const y = window.scrollY;
+    const probe = 36;
+    let overDark = darkZones().some((z) => {
+      const r = z.getBoundingClientRect();
+      return r.top <= probe && r.bottom >= probe;
+    });
+    // Home page: the page colour is interpolated on scroll, so read it directly
+    const bg = document.documentElement.classList.contains('js-bg') && document.body.style.backgroundColor.match(/\d+/g);
+    if (bg && !document.querySelector('footer')!.contains(document.elementFromPoint(window.innerWidth / 2, probe))) {
+      const [r, g, b] = bg.map(Number);
+      overDark = 0.2126 * r + 0.7152 * g + 0.0722 * b < 120;
     }
+    header.classList.toggle('is-on-dark', overDark);
+    header.classList.toggle('is-scrolled', y > 24);
+    const down = y > lastY + 4;
+    const up = y < lastY - 4;
+    if (down && y > 240) {
+      pill.classList.add('is-hidden');
+      header.classList.add('is-hidden');
+    } else if (up || y < 240) {
+      pill.classList.remove('is-hidden');
+      header.classList.remove('is-hidden');
+    }
+    if (down || up) lastY = y;
   };
   update();
   window.addEventListener('scroll', update, { passive: true });
   window.addEventListener('resize', update);
+  window.addEventListener('pagecolor', update);
+  // Keyboard users: always show the pill when focus lands in it
+  pill.addEventListener('focusin', () => pill.classList.remove('is-hidden'));
+  header.addEventListener('focusin', () => header.classList.remove('is-hidden'));
 
   const setOpen = (open: boolean) => {
-    header.classList.toggle('menu-open', open);
+    document.documentElement.classList.toggle('menu-open', open);
     toggle.setAttribute('aria-expanded', String(open));
+    label.textContent = open ? 'Close' : 'Menu';
     document.documentElement.style.overflow = open ? 'hidden' : '';
+    if (open) menu.querySelector<HTMLElement>('a')?.focus();
   };
-  toggle.addEventListener('click', () => setOpen(!header.classList.contains('menu-open')));
-  document.addEventListener('keydown', (e) => e.key === 'Escape' && setOpen(false));
+  toggle.addEventListener('click', () => setOpen(!document.documentElement.classList.contains('menu-open')));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && document.documentElement.classList.contains('menu-open')) {
+      setOpen(false);
+      toggle.focus();
+    }
+  });
+  window.matchMedia('(min-width: 1024px)').addEventListener('change', (m) => m.matches && setOpen(false));
 </script>

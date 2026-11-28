@@ -1,36 +1,117 @@
 ---
+import { Image } from 'astro:assets';
 import { modules } from '../data/course';
+import p1 from '../assets/photos/05-class-mirror.jpg';
+import p2 from '../assets/photos/10-anastasia-bw-festival.jpg';
+import p3 from '../assets/photos/06-group-class.jpg';
+import p4 from '../assets/photos/03-heels-platform.jpg';
+import p5 from '../assets/photos/11-anastasia-inverted-red.jpg';
+import p6 from '../assets/photos/02-pole-performance.jpg';
+
 interface Props {
   heading?: string;
+  /** Wrap in a chapter that sets the page colour and the pole state (home page) */
+  scene?: string;
 }
-const { heading = 'What you’ll learn to teach' } = Astro.props;
+const { heading = 'What you’ll learn to teach', scene } = Astro.props;
+const photos = [p1, p2, p3, p4, p5, p6];
 ---
 
-<section class="relative overflow-hidden bg-petal py-24 lg:flex lg:h-[100svh] lg:items-center lg:py-0" data-hscroll aria-labelledby="modules-h">
-  <div class="lg:flex lg:items-center" data-track>
-    <div class="px-5 sm:px-8 lg:w-[34rem] lg:shrink-0 lg:pr-16 lg:pl-[max(2rem,calc((100vw-90rem)/2+2rem))]">
-      <p class="eyebrow text-wine" data-reveal>Nine modules</p>
-      <h2 id="modules-h" class="display mt-5 text-5xl sm:text-6xl" data-reveal="1">{heading}</h2>
-      <p class="mt-6 max-w-md text-char/80" data-reveal="2">
-        Each module is a skill you use in every class: from the first minute of the warm-up to the moment a student books again.
-      </p>
-      <p class="eyebrow mt-8 hidden text-dust lg:block" aria-hidden="true">Keep scrolling</p>
+<section class="relative py-28 sm:py-40" aria-labelledby="modules-h" data-bg="petal" data-scene={scene}>
+  <div class="mx-auto max-w-[90rem] px-5 sm:px-8">
+    <div class="grid gap-8 lg:grid-cols-[1fr_1fr] lg:items-end">
+      <h2 id="modules-h" class="display text-[clamp(3.2rem,8vw,8rem)]">{heading}</h2>
+      <div class="lg:justify-self-end lg:text-right">
+        <p class="eyebrow text-wine" data-reveal>The method · 09 modules</p>
+        <p class="mt-4 max-w-sm text-char/80 lg:ml-auto" data-reveal="1">
+          Each module is a skill you use in every class: from the first minute of the warm-up to the moment a student books again.
+        </p>
+      </div>
     </div>
-    <ul class="mt-12 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-4 sm:px-8 lg:mt-0 lg:snap-none lg:overflow-visible lg:pr-[10vw]">
+
+    <ol class="ledger relative mt-16 text-char" data-ledger-hover>
       {
-        modules.map((m) => (
-          <li class="group flex w-[80vw] max-w-[22rem] shrink-0 snap-start flex-col rounded-[2rem] bg-blush p-7 transition-colors duration-500 hover:bg-wine hover:text-blush sm:w-[22rem] lg:h-[26rem]">
-            <span aria-hidden="true" class="block h-12 w-px bg-wine transition-colors group-hover:bg-rose"></span>
-            <h3 class="mt-auto pt-10 text-2xl font-semibold leading-tight">{m.title}</h3>
-            <p class="mt-3 text-[0.97rem] opacity-80">{m.lead}</p>
-            <ul class="mt-5 space-y-1.5 border-t border-current/15 pt-5 text-sm opacity-75">
-              {m.points.map((p) => (
-                <li>{p}</li>
-              ))}
-            </ul>
+        modules.map((m, i) => (
+          <li class="group relative" data-ledger-row data-row>
+            <button
+              type="button"
+              class="grid w-full grid-cols-[2.5rem_1fr_auto] items-baseline gap-4 py-6 text-left md:pointer-events-none md:grid-cols-[3.5rem_minmax(0,1.1fr)_minmax(0,1fr)] md:gap-8 md:py-8"
+              aria-expanded="false"
+              aria-controls={`module-${i}`}
+              data-ledger-toggle
+              tabindex="-1"
+            >
+              <span class="meta text-wine">{String(i + 1).padStart(2, '0')}</span>
+              <span role="heading" aria-level="3" class="display block text-[clamp(1.9rem,3.6vw,3.4rem)] transition-transform duration-300 ease-[var(--ease-out)] md:group-hover:translate-x-3">{m.title}</span>
+              <span aria-hidden="true" class="ledger-plus relative h-3.5 w-3.5 self-center md:hidden">
+                <span class="absolute top-1/2 left-0 h-px w-3.5 bg-current" />
+                <span class="absolute top-0 left-1/2 h-3.5 w-px bg-current transition-transform duration-300" />
+              </span>
+              <span class="hidden text-[1.05rem] text-char/80 md:block">{m.lead}</span>
+            </button>
+            <div id={`module-${i}`} class="ledger-more pb-6 pl-[3.5rem] md:grid md:grid-cols-[3.5rem_minmax(0,1.1fr)_minmax(0,1fr)] md:gap-8 md:pb-8 md:pl-0">
+              <p class="text-char/80 md:hidden">{m.lead}</p>
+              <ul class="meta mt-4 flex flex-wrap gap-x-6 gap-y-1.5 text-muted-light md:col-start-3 md:mt-0">
+                {m.points.map((p) => <li>· {p}</li>)}
+              </ul>
+            </div>
           </li>
         ))
       }
-    </ul>
+      <!-- Floating image that follows the cursor on desktop -->
+      <div aria-hidden="true" class="ledger-float pointer-events-none absolute top-0 left-0 z-10 hidden h-56 w-44 overflow-hidden rounded-[1rem] md:block" data-float>
+        {photos.map((ph) => <Image src={ph} alt="" widths={[300]} sizes="176px" class="absolute inset-0 h-full w-full object-cover" data-float-img />)}
+      </div>
+    </ol>
   </div>
 </section>
+
+<style>
+  .ledger-float {
+    translate: -50% -60%;
+    opacity: 0;
+    scale: 0.6;
+    rotate: -4deg;
+    transition: opacity 0.4s var(--ease-snap), scale 0.7s var(--ease-out), rotate 0.7s var(--ease-out);
+  }
+  .ledger-float:global(.is-on) {
+    opacity: 1;
+    scale: 1;
+    rotate: 0deg;
+  }
+  .ledger-float img {
+    opacity: 0;
+    filter: grayscale(1) contrast(1.05);
+    transition: opacity 0.35s var(--ease-snap);
+  }
+  .ledger-float img:global(.is-on) {
+    opacity: 1;
+  }
+  /* Mobile: rows expand on tap (only when JS can expand them again) */
+  @media (max-width: 767px) {
+    :global(html.js) .ledger-more {
+      display: none;
+    }
+    :global(html.js) [data-ledger-row]:global(.is-open) .ledger-more {
+      display: block;
+    }
+    :global(html.js) [data-ledger-toggle] {
+      cursor: pointer;
+    }
+    [data-ledger-row]:global(.is-open) .ledger-plus span:last-child {
+      transform: rotate(90deg);
+    }
+  }
+</style>
+
+<script>
+  // The toggle is a real button on small screens only
+  const mq = window.matchMedia('(max-width: 767px)');
+  const sync = () =>
+    document.querySelectorAll<HTMLButtonElement>('[data-ledger-toggle]').forEach((b) => {
+      if (mq.matches) b.removeAttribute('tabindex');
+      else b.setAttribute('tabindex', '-1');
+    });
+  sync();
+  mq.addEventListener('change', sync);
+</script>

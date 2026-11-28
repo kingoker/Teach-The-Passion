@@ -1,7 +1,8 @@
 /**
- * Hero scene: a chrome dance pole with a satin ribbon spiralling around it,
- * like the trail a spin leaves in the air. The ribbon draws itself in on load
- * and slowly unwinds as you scroll. Renders only while visible.
+ * The signature object: a chrome dance pole with a satin ribbon spiralling
+ * around it, like the trail a spin leaves in the air. The ribbon draws itself
+ * in on load. Everything else (camera, unwinding, colour, light sweep, spin)
+ * is driven from outside through `state`, so the page can choreograph it.
  */
 import {
   ACESFilmicToneMapping,
@@ -26,9 +27,38 @@ import {
 } from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
-export function mountPoleScene(host: HTMLElement) {
+export interface SceneState {
+  /** Horizontal position of the pole on screen, -0.5 (left edge) .. 0.5 (right edge) */
+  x: number;
+  /** Camera height and distance */
+  camY: number;
+  camZ: number;
+  /** 0 = tightly wound, 1 = ribbon drifting away from the pole */
+  unwind: number;
+  /** Ribbon colour, 0 = wine .. 1 = rose */
+  color: number;
+  /** Light sweep across the pole, 0..1 */
+  sweep: number;
+  /** Extra rotation of the pole, in turns */
+  spin: number;
+  /** Canvas opacity, 0..1 */
+  opacity: number;
+  /** 1 in dense sections: render less often */
+  dense: number;
+}
+
+export const defaultState: SceneState = { x: 0, camY: 0.1, camZ: 6.2, unwind: 0, color: 0, sweep: 0, spin: 0, opacity: 1, dense: 0 };
+
+export interface PoleScene {
+  /** Target state; the scene eases towards it every frame */
+  target: SceneState;
+  renderOnce: () => void;
+  setRunning: (on: boolean) => void;
+}
+
+export function mountPoleScene(host: HTMLElement, opts: { staticFrame?: boolean } = {}): PoleScene | null {
   const canvas = host.querySelector('canvas')!;
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const staticFrame = Boolean(opts.staticFrame);
   const small = window.matchMedia('(max-width: 767px)').matches;
   const fine = window.matchMedia('(pointer: fine)').matches;
 
@@ -37,9 +67,9 @@ export function mountPoleScene(host: HTMLElement) {
     renderer = new WebGLRenderer({ canvas, alpha: true, antialias: window.devicePixelRatio < 2, powerPreference: 'high-performance' });
   } catch {
     host.dataset.state = 'fallback';
-    return;
+    return null;
   }
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, small ? 1.5 : 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, small ? 1.25 : 1.75));
   renderer.outputColorSpace = SRGBColorSpace;
   renderer.toneMapping = ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
@@ -52,18 +82,19 @@ export function mountPoleScene(host: HTMLElement) {
   const camera = new PerspectiveCamera(32, 1, 0.1, 50);
   camera.position.set(0, 0.1, 6.2);
 
-  /* ---------- Pole ---------- */
+  /* ---------- Pole on a plinth ---------- */
   const rig = new Group();
   scene.add(rig);
 
-  const pole = new Mesh(
-    new CylinderGeometry(0.075, 0.075, 14, 48, 1, true),
-    new MeshStandardMaterial({ color: new Color('#f6dde1'), metalness: 1, roughness: 0.14 }),
-  );
+  const chrome = new MeshStandardMaterial({ color: new Color('#f6dde1'), metalness: 1, roughness: 0.14 });
+  const pole = new Mesh(new CylinderGeometry(0.075, 0.075, 14, 48, 1, true), chrome);
   rig.add(pole);
+  const plinth = new Mesh(new CylinderGeometry(0.55, 0.62, 0.16, 64), new MeshStandardMaterial({ color: '#2a1c1f', metalness: 0.6, roughness: 0.35 }));
+  plinth.position.y = -2.95;
+  rig.add(plinth);
 
   /* ---------- Ribbon ---------- */
-  const SEG = small ? 360 : 640;
+  const SEG = small ? 320 : 600;
   const positions = new Float32Array((SEG + 1) * 2 * 3);
   const uvs = new Float32Array((SEG + 1) * 2 * 2);
   const index: number[] = [];
@@ -79,8 +110,10 @@ export function mountPoleScene(host: HTMLElement) {
   ribbonGeo.setAttribute('uv', new BufferAttribute(uvs, 2));
   ribbonGeo.setIndex(index);
 
+  const WINE = new Color('#7d2a37');
+  const ROSE = new Color('#d98e9b');
   const ribbonMat = new MeshPhysicalMaterial({
-    color: new Color('#7d2a37'),
+    color: WINE.clone(),
     roughness: 0.48,
     metalness: 0.05,
     sheen: 0.7,
@@ -105,6 +138,8 @@ export function mountPoleScene(host: HTMLElement) {
   const rim = new PointLight('#e7b4bc', 18, 12);
   rim.position.set(-2.5, 1.5, -2);
   scene.add(rim);
+  const sweepLight = new PointLight('#fff4f6', 0, 7);
+  scene.add(sweepLight);
 
   /* ---------- Ribbon shape ---------- */
   const up = new Vector3(0, 1, 0);
@@ -120,7 +155,8 @@ export function mountPoleScene(host: HTMLElement) {
     return out.set(Math.cos(ang) * r, y, Math.sin(ang) * r);
   };
 
-  /** progress: how much of the ribbon is drawn (0..1); unwind: scroll-driven 0..1 */
+  let drawEnd = 2.6;
+  /** progress: how much of the ribbon is drawn (0..1); unwind: 0..1 */
   const shape = (time: number, progress: number, unwind: number) => {
     const phase = time * 0.35 + unwind * 2.2;
     const last = Math.max(1, Math.floor(SEG * progress));
@@ -145,16 +181,16 @@ export function mountPoleScene(host: HTMLElement) {
     bead.visible = progress < 1 || time - drawEnd < 1.4;
   };
 
-  /* ---------- Layout ---------- */
+  /* ---------- State ---------- */
+  const target: SceneState = { ...defaultState };
+  const cur: SceneState = { ...defaultState, opacity: 0 }; // fades in on load
+
+  let w = 1, h = 1;
   const resize = () => {
-    const w = host.clientWidth;
-    const h = host.clientHeight;
+    w = host.clientWidth || window.innerWidth;
+    h = host.clientHeight || window.innerHeight;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    // Put the pole off-centre on wide screens so it crosses the headline
-    const shift = w >= 1024 ? -0.16 : w >= 768 ? -0.26 : -0.36;
-    camera.setViewOffset(w, h, shift * w, 0, w, h);
-    camera.position.z = w < 768 ? 8.2 : 6.2;
     camera.updateProjectionMatrix();
   };
   resize();
@@ -162,69 +198,82 @@ export function mountPoleScene(host: HTMLElement) {
   /* ---------- Loop ---------- */
   const t0 = performance.now();
   const DRAW = 2.6;
-  let drawEnd = DRAW;
-  let scrollP = 0;
   let pointerX = 0, pointerY = 0, tiltX = 0, tiltY = 0;
   let running = false;
-  let frame = 0;
+  let raf = 0;
+  let frameNo = 0;
 
-  const render = () => {
-    const time = (performance.now() - t0) / 1000;
-    const progress = reduced ? 1 : Math.min(1, easeOut(time / DRAW));
-    if (reduced) drawEnd = -10;
+  /** Ease towards the target state every frame: fast entries, slow settles */
+  const ease = (immediate = false) => {
+    const k = immediate ? 1 : 0.08;
+    (Object.keys(target) as (keyof SceneState)[]).forEach((key) => (cur[key] += (target[key] - cur[key]) * k));
+    host.style.opacity = cur.opacity.toFixed(3);
+  };
 
-    shape(reduced ? 0 : time, progress, scrollP);
+  const render = (immediate = false) => {
+    const time = staticFrame ? 0 : (performance.now() - t0) / 1000;
+    const progress = staticFrame ? 1 : Math.min(1, easeOut(time / DRAW));
+    if (staticFrame) drawEnd = -10;
+    if (immediate) ease(true);
+
+    shape(time, progress, cur.unwind);
+    ribbonMat.color.copy(WINE).lerp(ROSE, cur.color);
 
     tiltX += (pointerX - tiltX) * 0.04;
     tiltY += (pointerY - tiltY) * 0.04;
-    rig.rotation.y = (reduced ? 0 : time * 0.12) + tiltX * 0.25 + scrollP * 0.8;
-    rig.rotation.z = tiltX * -0.04;
-    rig.position.y = scrollP * 0.9;
-    camera.position.y = 0.1 - tiltY * 0.15;
-    camera.lookAt(0, camera.position.y * 0.5, 0);
+    rig.rotation.y = time * 0.12 + tiltX * 0.25 + cur.spin * Math.PI * 2;
+    rig.rotation.z = tiltX * -0.03;
 
-    renderer.render(scene, camera);
+    // Light sweep crosses the pole from left to right
+    sweepLight.position.set(-3 + cur.sweep * 6, 0.6, 1.6);
+    sweepLight.intensity = Math.sin(Math.min(1, Math.max(0, cur.sweep)) * Math.PI) * 26;
+
+    // Phones: the pole stands to the right so it never sits under body text
+    const shift = small ? 0.42 : cur.x;
+    camera.setViewOffset(w, h, -shift * w, 0, w, h);
+    camera.position.set(0, cur.camY - tiltY * 0.15, small ? cur.camZ + 3 : cur.camZ);
+    camera.lookAt(0, cur.camY * 0.5, 0);
+    camera.updateProjectionMatrix();
+
+    if (cur.opacity > 0.01) renderer.render(scene, camera);
   };
 
   const loop = () => {
     if (!running) return;
-    render();
-    frame = requestAnimationFrame(loop);
+    frameNo++;
+    ease();
+    // Dense sections: render every third frame; an invisible canvas is not rendered at all
+    if (cur.opacity > 0.01 && (cur.dense < 0.5 || frameNo % 3 === 0)) render();
+    raf = requestAnimationFrame(loop);
   };
-  const start = () => {
-    if (running || reduced) return;
-    running = true;
-    loop();
-  };
-  const stop = () => {
-    running = false;
-    cancelAnimationFrame(frame);
-  };
-
-  const onScroll = () => {
-    const r = host.getBoundingClientRect();
-    scrollP = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height)));
-    if (reduced) render();
+  const setRunning = (on: boolean) => {
+    if (staticFrame) return;
+    if (on && !running) {
+      running = true;
+      loop();
+    } else if (!on && running) {
+      running = false;
+      cancelAnimationFrame(raf);
+    }
   };
 
-  window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', () => {
     resize();
-    render();
+    render(true);
   });
-  if (fine && !reduced) {
+  if (fine && !staticFrame) {
     window.addEventListener('pointermove', (e) => {
       pointerX = (e.clientX / window.innerWidth) * 2 - 1;
       pointerY = (e.clientY / window.innerHeight) * 2 - 1;
     });
   }
+  document.addEventListener('visibilitychange', () => setRunning(!document.hidden));
 
-  new IntersectionObserver(([entry]) => (entry.isIntersecting ? start() : stop())).observe(host);
-  document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
-
-  onScroll();
-  render();
+  render(true);
   host.dataset.state = 'ready';
+  setRunning(true);
+
+  return { target, renderOnce: () => render(true), setRunning };
 }
 
 const easeOut = (x: number) => 1 - Math.pow(1 - x, 3);

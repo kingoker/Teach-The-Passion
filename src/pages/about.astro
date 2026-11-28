@@ -2,9 +2,12 @@
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import FinalCta from '../components/FinalCta.astro';
-import portrait from '../assets/photos/04-about-portrait.jpg';
-import performance from '../assets/photos/02-pole-performance.jpg';
+import portrait from '../assets/photos/10-anastasia-bw-festival.jpg';
+import performance from '../assets/photos/11-anastasia-inverted-red.jpg';
 import { site } from '../lib/site';
+import { hasVideo, videoSrc, videoPoster } from '../lib/video';
+
+const portraitVideo = hasVideo('bw-pole-portrait');
 
 const facts = [
   { value: '10+', label: 'years teaching' },
@@ -17,13 +20,16 @@ const facts = [
   title="About Anastasia, Heels Pole Dancer and Instructor in Amsterdam | Teach the Passion"
   description="Anastasia is a heels pole dancer, choreographer and instructor based in Amsterdam, teaching for 10+ years. She created Teach the Passion to train the next instructors."
 >
-  <section class="mx-auto grid max-w-[90rem] gap-12 px-5 pt-32 pb-20 sm:px-8 sm:pt-40 lg:grid-cols-[1fr_1.1fr] lg:items-end">
-    <figure class="tone relative overflow-hidden rounded-[2rem]">
-      <Image src={portrait} alt="Anastasia, founder of Teach the Passion" widths={[480, 800, 1100]} sizes="(min-width: 1024px) 45vw, 100vw" loading="eager" class="aspect-[4/5] w-full object-cover" />
-    </figure>
+  <section class="mx-auto grid max-w-[90rem] gap-12 px-5 pt-28 pb-20 sm:px-8 sm:pt-36 lg:grid-cols-[1fr_1.1fr] lg:items-end">
+    <div>
+      <figure class="tone relative overflow-hidden rounded-[1.25rem]">
+        <Image src={portrait} alt="Anastasia at the pole, black and white" widths={[480, 800, 1100]} sizes="(min-width: 1024px) 45vw, 100vw" loading="eager" class="aspect-[4/5] w-full object-cover" />
+      </figure>
+      <p class="meta mt-3 text-muted-light">Photographed at @paal69_zandvoort</p>
+    </div>
     <div>
       <p class="eyebrow text-wine">About me</p>
-      <h1 class="display mt-5 text-[clamp(3.4rem,8vw,7.5rem)]">From passion to profession</h1>
+      <h1 class="display display-xl mt-6 text-[clamp(3.4rem,8vw,8rem)]">From passion to profession</h1>
       <p class="mt-8 max-w-xl text-xl">
         Hi, I’m Anastasia: a heels pole dancer, choreographer and instructor based in Amsterdam.
       </p>
@@ -33,7 +39,7 @@ const facts = [
             <div>
               <dt class="sr-only">{f.label}</dt>
               <dd class="display text-5xl text-wine sm:text-6xl">{f.value}</dd>
-              <dd class="mt-2 text-sm text-char/70">{f.label}</dd>
+              <dd class="meta mt-2 text-muted-light">{f.label}</dd>
             </div>
           ))
         }
@@ -62,18 +68,34 @@ const facts = [
         <a href={site.contact.instagram} target="_blank" rel="noopener" class="btn btn-line">Follow on Instagram</a>
       </div>
     </div>
-    <figure class="tone overflow-hidden rounded-[2rem] lg:order-1" data-reveal>
-      <Image src={performance} alt="Anastasia performing on the pole" widths={[480, 800]} sizes="(min-width: 1024px) 45vw, 100vw" class="aspect-[3/4] w-full object-cover" />
-    </figure>
+    <div class="lg:order-1" data-reveal>
+      <figure class="overflow-hidden rounded-[1.25rem]">
+        <Image src={performance} alt="Anastasia upside down on the pole in red boots at a festival" widths={[480, 800]} sizes="(min-width: 1024px) 45vw, 100vw" class="aspect-[3/4] w-full object-cover" />
+      </figure>
+      <p class="meta mt-3 text-muted-light">Photographed at @paal69_zandvoort</p>
+    </div>
   </section>
 
-  <section class="mx-auto max-w-[90rem] px-5 py-24 sm:px-8 sm:py-32">
+  <section class:list={['mx-auto max-w-[90rem] px-5 py-24 sm:px-8 sm:py-32', portraitVideo && 'grid items-center gap-12 lg:grid-cols-[1.6fr_1fr]']}>
     <blockquote class="max-w-5xl">
       <p class="display text-[clamp(2.4rem,5.5vw,5rem)] leading-[1]" data-words>
         {'I believe anyone can learn to teach well, because good teaching is structure, clarity and experience.'.split(' ').map((w) => <span class="w">{w} </span>)}
       </p>
     </blockquote>
+    {
+      portraitVideo && (
+        <figure class="mx-auto w-full max-w-[20rem] overflow-hidden rounded-[1.25rem]" data-reveal>
+          <video data-about-video class="aspect-[9/16] w-full object-cover" src={videoSrc('bw-pole-portrait')} poster={videoPoster('bw-pole-portrait')} muted loop playsinline preload="none" aria-label="Anastasia dancing at the pole, black and white" />
+        </figure>
+      )
+    }
   </section>
 
   <FinalCta />
+  <script>
+    const v = document.querySelector<HTMLVideoElement>('[data-about-video]');
+    if (v && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      new IntersectionObserver(([e]) => (e.isIntersecting ? v.play().catch(() => {}) : v.pause()), { threshold: 0.3 }).observe(v);
+    } else if (v) v.controls = true;
+  </script>
 </Base>

@@ -1,5 +1,7 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/figtree';
+@import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/ibm-plex-mono/500.css';
 
 @font-face {
   font-family: 'Masvol';
@@ -19,22 +21,53 @@
   --color-blush: #f3d6da;
   --color-dust: #ad9195;
   --color-char: #363132;
+  /* Secondary text that still passes WCAG AA: muted-light on blush/petal (6.1 / 5.6:1), muted-dark on ink (10.7:1). On wine use blush. */
+  --color-muted-light: #5c4a4e;
+  --color-muted-dark: #d9c0c4;
 
   --font-display: 'Masvol', 'Figtree Variable', system-ui, sans-serif;
   --font-sans: 'Figtree Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
 
-  --ease-silk: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Fast entry, slow settle for entrances; a snappier curve for UI */
+  --ease-silk: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-snap: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
-    scroll-padding-top: 5rem;
+    scroll-padding-top: 5.5rem;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-wine) transparent;
   }
   body {
     @apply bg-blush text-char font-sans antialiased;
-    font-size: 1.0625rem;
+    font-size: 1rem;
     line-height: 1.6;
+  }
+  @media (min-width: 768px) {
+    body {
+      font-size: 1.0625rem;
+    }
+  }
+  @media (min-width: 1024px) {
+    body {
+      font-size: 1.125rem;
+    }
+  }
+  /* Everything clickable shows a pointer (the custom cursor overrides this on desktop) */
+  a[href],
+  button:not(:disabled),
+  summary,
+  select,
+  label:has(input[type='radio'], input[type='checkbox']),
+  [role='button'] {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
   }
   ::selection {
     background: var(--color-wine);
@@ -54,26 +87,62 @@
   p {
     text-wrap: pretty;
   }
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-wine);
+    border-radius: 6px;
+  }
 }
 
 @layer components {
-  /* Masvol is a thin display face: big, uppercase, slightly open tracking */
+  /* Masvol is a thin display face: big, uppercase. Tighter tracking as it grows. */
   .display {
     font-family: var(--font-display);
     font-weight: 100;
     text-transform: uppercase;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.03em;
     line-height: 0.92;
   }
+  .display-xl {
+    letter-spacing: -0.01em;
+    line-height: 0.84;
+  }
+  /* Labels, dates, counters and metadata */
+  .mono,
   .eyebrow {
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.22em;
+    font-family: var(--font-mono);
+    font-feature-settings: 'zero' 0;
+  }
+  .eyebrow,
+  .meta {
+    font-size: 0.875rem;
+    line-height: 1.45;
     text-transform: uppercase;
   }
+  .eyebrow {
+    font-weight: 500;
+    letter-spacing: 0.12em;
+  }
+  .meta {
+    font-family: var(--font-mono);
+    letter-spacing: 0.06em;
+  }
+  @media (min-width: 1024px) {
+    .eyebrow,
+    .meta {
+      font-size: 0.9375rem;
+    }
+  }
   .btn {
-    @apply inline-flex items-center justify-center gap-3 rounded-full px-7 py-4 text-sm font-semibold tracking-[0.14em] uppercase transition-[background-color,color,transform] duration-300;
-    transition-timing-function: var(--ease-silk);
+    @apply inline-flex items-center justify-center gap-3 rounded-full px-7 py-4 text-sm font-semibold tracking-[0.14em] uppercase;
+    min-height: 2.75rem;
+    transition: background-color 0.2s var(--ease-snap), color 0.2s var(--ease-snap), transform 0.3s var(--ease-out);
   }
   .btn:active {
     transform: scale(0.98);
@@ -93,8 +162,25 @@
   .link {
     @apply underline decoration-1 underline-offset-4 transition-colors hover:text-wine;
   }
+  .on-dark .link {
+    @apply hover:text-rose;
+  }
+  /* Standalone links: at least a 44px tap target */
+  .tap {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+  /* Hairline ledger rows */
+  .ledger > * {
+    position: relative;
+    border-top: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+  }
+  .ledger > :last-child {
+    border-bottom: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+  }
   .prose-ttp {
-    @apply max-w-[62ch];
+    @apply max-w-[68ch];
   }
   .prose-ttp > * + * {
     margin-top: 1em;
@@ -114,17 +200,84 @@
   .prose-ttp a {
     @apply underline decoration-1 underline-offset-4 hover:text-wine;
   }
+  /* Outlined Masvol for the closing marquee */
+  .outline-text {
+    color: transparent;
+    -webkit-text-stroke: 1px currentColor;
+  }
 }
 
-/* Scroll reveal. Content is visible by default; JS adds .js-reveal to <html> only when motion is allowed. */
-.js-reveal [data-reveal] {
-  opacity: 0;
-  transform: translateY(28px);
+/* ---------------------------------------------------------------------------
+   Reveals. Content is visible by default: html.js-motion is only set when JS
+   runs and motion is allowed, and every hidden state is scoped to it.
+--------------------------------------------------------------------------- */
+
+/* Headings: split into lines (motion.ts), each line slides up inside a mask */
+.ln {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
 }
-.js-reveal [data-reveal].is-in {
-  opacity: 1;
+.ln-in {
+  display: block;
+}
+.js-motion [data-split]:not(.is-in) .ln-in {
+  transform: translateY(108%);
+}
+.js-motion [data-split].is-in .ln-in {
   transform: none;
-  transition: opacity 1s var(--ease-silk), transform 1.1s var(--ease-silk);
+  transition: transform 1.15s var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 85ms + var(--d, 0ms));
+}
+
+/* Blocks: a mask wipe from the bottom edge, no fade */
+.js-motion .rv-block:not(.is-in) {
+  clip-path: inset(0 0 100% 0);
+}
+.js-motion .rv-block.is-in {
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 1s var(--ease-out);
+  transition-delay: var(--d, 0ms);
+}
+
+/* Images: clip-path inset reveal with a slow settle of the image inside */
+.js-motion .rv-img:not(.is-in) {
+  clip-path: inset(14% 10% 14% 10%);
+}
+.js-motion .rv-img:not(.is-in) img,
+.js-motion .rv-img:not(.is-in) video {
+  transform: scale(1.18);
+}
+.js-motion .rv-img.is-in {
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 1.4s var(--ease-out);
+  transition-delay: var(--d, 0ms);
+}
+.js-motion .rv-img.is-in img,
+.js-motion .rv-img.is-in video {
+  transform: none;
+  transition: transform 2.2s var(--ease-out);
+  transition-delay: var(--d, 0ms);
+}
+
+/* Ledger rows: the hairline draws in from the left */
+.js-motion .rv-row::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.45;
+  transform-origin: left;
+  transform: scaleX(0);
+}
+.js-motion .rv-row.is-in::before {
+  transform: scaleX(1);
+  transition: transform 1.4s var(--ease-out);
+  transition-delay: var(--d, 0ms);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -140,6 +293,21 @@
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 .lenis.lenis-stopped { overflow: hidden; }
+
+/* Chapter backgrounds: every chapter paints its own solid colour (no muddy
+   in-between blends). On the home page the pole canvas (z 1, inside <main>)
+   floats above these backgrounds and below the content (z 2). */
+[data-bg='ink'] { background-color: var(--color-ink); }
+[data-bg='wine'] { background-color: var(--color-wine-deep); }
+[data-bg='petal'] { background-color: var(--color-petal); }
+[data-bg='blush'] { background-color: var(--color-blush); }
+main:has(> [data-pole-host]) > section > :not(.section-deco) {
+  position: relative;
+  z-index: 2;
+}
+.section-deco {
+  z-index: 0;
+}
 
 /* Brand photo treatment: unifies mixed photos into the wine/blush palette */
 .tone {
@@ -161,4 +329,107 @@ html.lenis, html.lenis body { height: auto; }
 }
 .tone-card::after {
   z-index: -5;
+}
+
+/* ---------- Page chrome: grain, progress line, cursor ----------
+   z-index scale (keep to these steps):
+     0    section decoration layers (.section-deco)
+     1    <main> and footer; inside <main> on the home page: the 3D canvas
+     2    section content above the canvas (home page)
+     50   top bar
+     55   full-screen menu
+     60   bottom pill nav
+     90   grain overlay (pointer-events: none)
+     95   scroll progress line
+     100  custom cursor, skip link                                         */
+.grain {
+  position: fixed;
+  inset: -50%;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0.06;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.progress-line {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 95;
+  height: 1px;
+  background: var(--color-rose);
+  transform-origin: left;
+  transform: scaleX(var(--p, 0));
+  pointer-events: none;
+}
+
+.cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 100;
+  pointer-events: none;
+  display: none;
+}
+.has-cursor .cursor {
+  display: block;
+}
+.has-cursor,
+.has-cursor a,
+.has-cursor button,
+.has-cursor label,
+.has-cursor summary {
+  cursor: none;
+}
+.has-cursor input,
+.has-cursor textarea,
+.has-cursor select {
+  cursor: auto;
+}
+.cursor-dot {
+  position: absolute;
+  left: -24px;
+  top: -24px;
+  width: 48px;
+  height: 48px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: scale(0.125);
+  background: var(--color-rose);
+  border: 1px solid var(--color-rose);
+  transition: transform 0.45s var(--ease-out), background-color 0.3s var(--ease-snap), opacity 0.3s;
+}
+.cursor-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-rose);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.cursor.is-active .cursor-dot {
+  transform: scale(1);
+  background: color-mix(in srgb, var(--color-ink) 35%, transparent);
+  backdrop-filter: blur(4px);
+}
+.cursor.is-active .cursor-label {
+  opacity: 1;
+  transition-delay: 0.1s;
+}
+.cursor.is-hidden .cursor-dot {
+  opacity: 0;
+}
+
+/* Infinite marquee (stops under reduced motion through the rule above) */
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 38s linear infinite;
+}
+@keyframes marquee {
+  to { transform: translateX(-50%); }
 }

@@ -59,9 +59,10 @@ const ld = [org, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [])]
     {ld.map((item) => <script type="application/ld+json" set:html={JSON.stringify(item)} />)}
 
     <script is:inline>
-      // Enable reveal animations only when motion is allowed and JS runs.
+      // .js: scripts run. .js-motion: reveal animations are allowed (content stays visible otherwise).
+      document.documentElement.classList.add('js');
       if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        document.documentElement.classList.add('js-reveal');
+        document.documentElement.classList.add('js-motion');
       }
     </script>
   </head>
@@ -69,11 +70,17 @@ const ld = [org, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [])]
     <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-full focus:bg-wine focus:px-5 focus:py-3 focus:text-blush">
       Skip to content
     </a>
+    <div class="progress-line" aria-hidden="true" data-progress></div>
     <Header tone={tone} />
-    <main id="main">
+    <main id="main" class="relative z-[1]">
+      <slot name="stage" />
       <slot />
     </main>
     <Footer />
+    <div class="grain" aria-hidden="true"></div>
+    <div class="cursor" aria-hidden="true" data-cursor-el>
+      <div class="cursor-dot"><span class="cursor-label" data-cursor-label>View</span></div>
+    </div>
     <script>
       import '../scripts/motion';
     </script>

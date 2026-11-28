@@ -19,14 +19,14 @@ const { upcoming, past } = await getWorkshops();
 
   <section class="mx-auto max-w-[90rem] px-5 pb-20 sm:px-8" aria-labelledby="up-h">
     <h2 id="up-h" class="eyebrow text-wine">Upcoming</h2>
-    <div class="mt-6 space-y-4">
+    <div class="ledger mt-6">
       {
         upcoming.length ? (
           upcoming.map((w) => <WorkshopCard workshop={w} />)
         ) : (
-          <div class="rounded-[2rem] bg-petal p-8 sm:p-10">
+          <div class="py-10" data-row>
             <p class="text-xl font-semibold">New dates are on the way.</p>
-            <p class="mt-3 max-w-xl text-char/75">
+            <p class="mt-3 max-w-xl text-muted-light">
               Leave your details and I’ll write to you when the next workshop opens, or follow
               <a class="link" href={site.contact.instagram} target="_blank" rel="noopener">{site.contact.instagramHandle}</a> for announcements.
             </p>
@@ -38,23 +38,23 @@ const { upcoming, past } = await getWorkshops();
   </section>
 
   <section class="mx-auto max-w-[90rem] px-5 pb-28 sm:px-8" aria-labelledby="cover-h">
-    <div class="grid gap-10 rounded-[2rem] bg-wine p-8 text-blush sm:p-14 lg:grid-cols-2">
-      <h2 id="cover-h" class="display text-5xl sm:text-6xl">What we cover in two hours</h2>
-      <ul class="space-y-4 text-lg">
-        <li class="border-b border-blush/20 pb-4">Musicality: accents, instruments and lyrics</li>
-        <li class="border-b border-blush/20 pb-4">Musical counting and choosing music</li>
-        <li class="border-b border-blush/20 pb-4">Building choreography for beginners</li>
-        <li class="border-b border-blush/20 pb-4">Explaining a movement clearly</li>
-        <li>Creating safe and effective combinations</li>
-      </ul>
+    <div class="grid gap-10 lg:grid-cols-2">
+      <h2 id="cover-h" class="display text-[clamp(3rem,6vw,6rem)]">What we cover in two hours</h2>
+      <ol class="ledger text-lg">
+        <li class="flex gap-6 py-5" data-row><span class="meta mt-1.5 text-wine">01</span>Musicality: accents, instruments and lyrics</li>
+        <li class="flex gap-6 py-5" data-row><span class="meta mt-1.5 text-wine">02</span>Musical counting and choosing music</li>
+        <li class="flex gap-6 py-5" data-row><span class="meta mt-1.5 text-wine">03</span>Building choreography for beginners</li>
+        <li class="flex gap-6 py-5" data-row><span class="meta mt-1.5 text-wine">04</span>Explaining a movement clearly</li>
+        <li class="flex gap-6 py-5" data-row><span class="meta mt-1.5 text-wine">05</span>Creating safe and effective combinations</li>
+      </ol>
     </div>
   </section>
 
   {
     past.length > 0 && (
       <section class="mx-auto max-w-[90rem] px-5 pb-28 sm:px-8" aria-labelledby="past-h">
-        <h2 id="past-h" class="eyebrow text-dust">Past workshops</h2>
-        <div class="mt-6 space-y-4">
+        <h2 id="past-h" class="eyebrow text-muted-light">Past workshops</h2>
+        <div class="ledger mt-6">
           {past.map((w) => <WorkshopCard workshop={w} past />)}
         </div>
       </section>
