@@ -1,0 +1,31 @@
+---
+import { Image } from 'astro:assets';
+import bg from '../assets/photos/08-silhouette-burgundy.jpg';
+import { site, applyHref, intakeDates } from '../lib/site';
+interface Props {
+  title?: string;
+  text?: string;
+}
+const {
+  title = 'Ready to teach the passion?',
+  text = 'If teaching has been on your mind for a while, you don’t have to figure it out alone. I’ll guide you with a clear structure, kind coaching and honest feedback, so you can grow into the instructor you want to be.',
+} = Astro.props;
+---
+
+<section class="on-dark relative isolate overflow-hidden bg-wine-deep text-blush" data-dark-zone aria-labelledby="cta-h">
+  <div aria-hidden="true" class="absolute inset-0 -z-10 overflow-hidden">
+    <Image src={bg} alt="" widths={[640, 1200, 1800]} sizes="100vw" class="h-[120%] w-full object-cover opacity-45 mix-blend-luminosity" data-parallax="6" />
+    <div class="absolute inset-0 bg-gradient-to-t from-ink via-ink/60 to-wine-deep/40"></div>
+  </div>
+  <div class="mx-auto max-w-[90rem] px-5 py-28 sm:px-8 sm:py-40">
+    <h2 id="cta-h" class="display max-w-5xl text-[clamp(3.2rem,9vw,8.5rem)]" data-reveal>{title}</h2>
+    <p class="mt-8 max-w-xl text-lg text-blush/85" data-reveal="1">{text}</p>
+    <div class="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4" data-reveal="2">
+      <a href={applyHref('intensive')} class="btn btn-rose">Apply now</a>
+      <p class="text-sm text-blush/70">
+        Next group: {intakeDates}, {site.intake.city}.<br />
+        Questions? <a class="link" href={`mailto:${site.contact.email}`}>{site.contact.email}</a>
+      </p>
+    </div>
+  </div>
+</section>

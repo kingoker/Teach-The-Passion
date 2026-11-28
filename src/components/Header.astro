@@ -1,0 +1,141 @@
+---
+import Logo from './Logo.astro';
+import { applyHref } from '../lib/site';
+
+interface Props {
+  tone?: 'dark' | 'light';
+}
+const { tone = 'light' } = Astro.props;
+
+const nav = [
+  { href: '/intensive', label: 'The intensive' },
+  { href: '/workshops', label: 'Workshops' },
+  { href: '/studios', label: 'For studios' },
+  { href: '/about', label: 'About' },
+  { href: '/faq', label: 'FAQ' },
+];
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+---
+
+<header
+  data-header
+  data-tone={tone}
+  class:list={[
+    'group/header fixed inset-x-0 top-0 z-50 transition-[background-color,color,backdrop-filter] duration-500',
+    tone === 'dark' ? 'on-dark text-blush' : 'text-char',
+  ]}
+>
+  <div class="mx-auto flex h-18 max-w-[90rem] items-center justify-between gap-6 px-5 sm:px-8">
+    <a href="/" class="flex items-center gap-3" aria-label="Teach the Passion, home">
+      <Logo class="h-9 w-auto" />
+      <span class="display hidden text-lg tracking-[0.12em] sm:inline">Teach the Passion</span>
+    </a>
+
+    <nav aria-label="Main" class="hidden lg:block">
+      <ul class="flex items-center gap-8 text-sm font-medium">
+        {
+          nav.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                class:list={['relative py-2 transition-opacity hover:opacity-100', path.startsWith(item.href) ? 'opacity-100' : 'opacity-75']}
+                aria-current={path.startsWith(item.href) ? 'page' : undefined}
+              >
+                {item.label}
+                {path.startsWith(item.href) && <span class="absolute inset-x-0 -bottom-0.5 h-px bg-current" />}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="flex items-center gap-3">
+      <a href={applyHref('intensive')} class:list={['btn !px-5 !py-3 hidden sm:inline-flex', tone === 'dark' ? 'btn-rose' : 'btn-wine']} data-header-cta>Apply now</a>
+      <button
+        type="button"
+        class="relative flex h-11 w-11 items-center justify-center lg:hidden"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        data-menu-toggle
+      >
+        <span class="sr-only">Menu</span>
+        <span aria-hidden="true" class="absolute h-px w-6 -translate-y-1 bg-current transition-transform duration-300" data-bar-a></span>
+        <span aria-hidden="true" class="absolute h-px w-6 translate-y-1 bg-current transition-transform duration-300" data-bar-b></span>
+      </button>
+    </div>
+  </div>
+
+  <div id="mobile-menu" class="on-dark fixed inset-0 top-0 -z-10 hidden flex-col bg-ink px-6 pt-28 pb-10 text-blush" data-menu>
+    <nav aria-label="Mobile">
+      <ul class="space-y-1">
+        <li><a href="/" class="display block py-2 text-4xl">Home</a></li>
+        {nav.map((item) => <li><a href={item.href} class="display block py-2 text-4xl">{item.label}</a></li>)}
+      </ul>
+    </nav>
+    <a href={applyHref('intensive')} class="btn btn-rose mt-auto w-full">Apply now</a>
+  </div>
+</header>
+
+<style>
+  [data-header].is-scrolled[data-tone='light'] {
+    background-color: color-mix(in srgb, var(--color-blush) 82%, transparent);
+    backdrop-filter: blur(14px);
+  }
+  [data-header].is-scrolled[data-tone='dark'] {
+    background-color: color-mix(in srgb, var(--color-ink) 78%, transparent);
+    backdrop-filter: blur(14px);
+  }
+  /* When the dark-toned header scrolls past the dark hero onto light sections */
+  [data-header].is-on-light[data-tone='dark'] {
+    color: var(--color-char);
+    background-color: color-mix(in srgb, var(--color-blush) 82%, transparent);
+  }
+  [data-header].is-on-light[data-tone='dark'] [data-header-cta] {
+    background: var(--color-wine);
+    color: var(--color-blush);
+  }
+  [data-header].menu-open {
+    color: var(--color-blush) !important;
+    background: transparent !important;
+    backdrop-filter: none !important;
+  }
+  [data-header].menu-open [data-menu] {
+    display: flex;
+  }
+  [data-header].menu-open [data-bar-a] {
+    transform: rotate(45deg);
+  }
+  [data-header].menu-open [data-bar-b] {
+    transform: rotate(-45deg);
+  }
+</style>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-header]')!;
+  const toggle = header.querySelector<HTMLButtonElement>('[data-menu-toggle]')!;
+  const darkZones = () => Array.from(document.querySelectorAll<HTMLElement>('[data-dark-zone]'));
+
+  const update = () => {
+    header.classList.toggle('is-scrolled', window.scrollY > 24);
+    if (header.dataset.tone === 'dark') {
+      const y = header.offsetHeight / 2;
+      const overDark = darkZones().some((z) => {
+        const r = z.getBoundingClientRect();
+        return r.top <= y && r.bottom >= y;
+      });
+      header.classList.toggle('is-on-light', !overDark);
+    }
+  };
+  update();
+  window.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update);
+
+  const setOpen = (open: boolean) => {
+    header.classList.toggle('menu-open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    document.documentElement.style.overflow = open ? 'hidden' : '';
+  };
+  toggle.addEventListener('click', () => setOpen(!header.classList.contains('menu-open')));
+  document.addEventListener('keydown', (e) => e.key === 'Escape' && setOpen(false));
+</script>

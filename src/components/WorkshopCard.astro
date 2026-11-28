@@ -1,0 +1,29 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { formatDate, euro } from '../lib/site';
+interface Props {
+  workshop: CollectionEntry<'workshops'>;
+  past?: boolean;
+}
+const { workshop, past = false } = Astro.props;
+const w = workshop.data;
+---
+
+<article class:list={['group relative flex flex-col gap-6 rounded-[2rem] p-7 transition-colors duration-500 sm:flex-row sm:items-center sm:p-9', past ? 'bg-blush ring-1 ring-dust/30' : 'bg-petal hover:bg-wine hover:text-blush']}>
+  <div class="sm:w-44 sm:shrink-0">
+    <p class="display text-5xl">{w.city}</p>
+    <p class="mt-2 text-sm opacity-70">{w.country}</p>
+  </div>
+  <div class="flex-1">
+    <p class="eyebrow opacity-70">{past ? 'Past workshop' : 'Workshop'}</p>
+    <h3 class="mt-2 text-2xl font-semibold">
+      <a href={`/workshops/${workshop.id}`} class="after:absolute after:inset-0 after:rounded-[2rem]">{w.title}</a>
+    </h3>
+    <p class="mt-2 opacity-80">{w.summary}</p>
+  </div>
+  <dl class="grid grid-cols-3 gap-4 text-sm sm:w-72 sm:shrink-0">
+    <div><dt class="opacity-60">Date</dt><dd class="font-medium">{formatDate(w.date)}</dd></div>
+    <div><dt class="opacity-60">Time</dt><dd class="font-medium">{w.time ?? 'TBA'}</dd></div>
+    <div><dt class="opacity-60">Price</dt><dd class="font-medium">{w.price ? euro(w.price) : 'TBA'}</dd></div>
+  </dl>
+</article>

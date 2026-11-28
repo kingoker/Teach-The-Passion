@@ -1,0 +1,210 @@
+---
+import Base from '../../layouts/Base.astro';
+import { site, getWorkshops, formatDate, intakeDates } from '../../lib/site';
+const { upcoming } = await getWorkshops();
+const field = 'w-full rounded-2xl border border-dust/50 bg-blush px-5 py-4 text-base text-char placeholder:text-char/40 focus:border-wine focus:outline-none focus-visible:outline-2 focus-visible:outline-wine';
+const label = 'mb-2 block text-sm font-semibold';
+---
+
+<Base
+  title="Apply | Teach the Passion"
+  description="Apply for the Teach the Passion heels pole instructor course, reserve a workshop spot, or ask about hosting the training at your studio."
+>
+  <section class="mx-auto grid max-w-[90rem] gap-14 px-5 pt-32 pb-28 sm:px-8 sm:pt-40 lg:grid-cols-[1fr_1.2fr]">
+    <div>
+      <p class="eyebrow text-wine">Apply</p>
+      <h1 class="display mt-5 text-[clamp(3rem,5.6vw,5.6rem)]">Let’s start with a few words about you</h1>
+      <p class="mt-8 max-w-md text-lg text-char/80">
+        It takes about three minutes. I read every application myself and reply within a few days to set up a short chat.
+      </p>
+      <dl class="mt-10 space-y-4 text-char/80">
+        <div><dt class="eyebrow text-wine">Next group</dt><dd class="mt-1">{intakeDates}, {site.intake.city}</dd></div>
+        <div><dt class="eyebrow text-wine">Questions</dt><dd class="mt-1"><a class="link" href={`mailto:${site.contact.email}`}>{site.contact.email}</a></dd></div>
+      </dl>
+    </div>
+
+    <div>
+      <form method="post" action="/api/apply" class="space-y-7 rounded-[2rem] bg-petal p-6 sm:p-10" data-apply novalidate>
+        <fieldset>
+          <legend class={label}>I’m interested in</legend>
+          <div class="grid gap-2 sm:grid-cols-3" role="radiogroup">
+            {
+              [
+                { v: 'intensive', l: 'The intensive' },
+                { v: 'workshop', l: 'A workshop' },
+                { v: 'studio', l: 'Hosting at my studio' },
+              ].map((o, i) => (
+                <label class="type-opt cursor-pointer">
+                  <input type="radio" name="type" value={o.v} class="peer sr-only" checked={i === 0} />
+                  <span class="block rounded-full border border-dust/60 px-4 py-3 text-center text-sm font-medium transition-colors peer-checked:border-wine peer-checked:bg-wine peer-checked:text-blush peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-wine">
+                    {o.l}
+                  </span>
+                </label>
+              ))
+            }
+          </div>
+        </fieldset>
+
+        <div class="grid gap-5 sm:grid-cols-2">
+          <div>
+            <label for="name" class={label}>Your name</label>
+            <input id="name" name="name" autocomplete="name" required class={field} />
+          </div>
+          <div>
+            <label for="email" class={label}>Email</label>
+            <input id="email" name="email" type="email" autocomplete="email" required class={field} />
+          </div>
+          <div>
+            <label for="instagram" class={label}>Instagram <span class="font-normal text-char/60">(optional)</span></label>
+            <input id="instagram" name="instagram" placeholder="@yourname" class={field} />
+          </div>
+          <div>
+            <label for="city" class={label}>City and country</label>
+            <input id="city" name="city" autocomplete="address-level2" required class={field} />
+          </div>
+        </div>
+
+        <div data-for="workshop" hidden>
+          <label for="workshop" class={label}>Which workshop?</label>
+          <select id="workshop" name="workshop" class={field}>
+            {upcoming.map((w) => <option value={w.id}>{w.data.title}, {w.data.city}, {formatDate(w.data.date)}</option>)}
+            <option value="notify">Let me know about the next one</option>
+          </select>
+        </div>
+
+        <div data-for="intensive workshop" class="grid gap-5 sm:grid-cols-2">
+          <div>
+            <label for="experience" class={label}>Your heels / pole experience</label>
+            <select id="experience" name="experience" class={field}>
+              <option value="">Choose one</option>
+              <option>Less than 1 year</option>
+              <option>1–2 years</option>
+              <option>3–5 years</option>
+              <option>More than 5 years</option>
+            </select>
+          </div>
+          <div>
+            <label for="teaching" class={label}>Do you teach already?</label>
+            <select id="teaching" name="teaching" class={field}>
+              <option value="">Choose one</option>
+              <option>Not yet</option>
+              <option>Sometimes, as a substitute</option>
+              <option>Yes, regularly</option>
+            </select>
+          </div>
+        </div>
+
+        <div data-for="studio" class="grid gap-5 sm:grid-cols-2" hidden>
+          <div>
+            <label for="studio" class={label}>Studio name</label>
+            <input id="studio" name="studio" class={field} />
+          </div>
+          <div>
+            <label for="website" class={label}>Studio website <span class="font-normal text-char/60">(optional)</span></label>
+            <input id="website" name="website" type="url" placeholder="https://" class={field} />
+          </div>
+        </div>
+
+        <div>
+          <label for="message" class={label} data-msg-label>Tell me a little about your dance background and why you want to teach</label>
+          <textarea id="message" name="message" rows="5" class={field}></textarea>
+        </div>
+
+        <div class="hidden" aria-hidden="true">
+          <label>Leave this empty <input name="company_url" tabindex="-1" autocomplete="off" /></label>
+        </div>
+        <input type="hidden" name="ref" />
+
+        <label class="flex gap-3 text-sm text-char/80">
+          <input type="checkbox" name="consent" required class="mt-0.5 h-5 w-5 shrink-0 accent-[var(--color-wine)]" />
+          <span>I agree that Teach the Passion stores my details to reply to this request, as described in the <a class="link" href="/privacy">privacy policy</a>.</span>
+        </label>
+
+        <p class="hidden rounded-2xl bg-wine/10 px-5 py-4 text-sm text-wine-deep" role="alert" data-error></p>
+
+        <button type="submit" class="btn btn-wine w-full sm:w-auto" data-submit>Send application</button>
+      </form>
+
+      <div class="hidden rounded-[2rem] bg-wine p-8 text-blush sm:p-12" data-success tabindex="-1">
+        <p class="eyebrow text-rose">Received</p>
+        <p class="display mt-4 text-5xl">Thank you</p>
+        <p class="mt-6 max-w-lg text-lg text-blush/85" data-success-text>
+          I’ve received your application and sent a confirmation to your email. I’ll reply personally within a few days.
+        </p>
+        <a href="/" class="btn btn-rose mt-8">Back to the homepage</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-apply]')!;
+  const success = document.querySelector<HTMLElement>('[data-success]')!;
+  const errorBox = form.querySelector<HTMLElement>('[data-error]')!;
+  const submit = form.querySelector<HTMLButtonElement>('[data-submit]')!;
+  const msgLabel = form.querySelector<HTMLElement>('[data-msg-label]')!;
+
+  const messages: Record<string, { label: string; button: string; required: string[] }> = {
+    intensive: { label: 'Tell me a little about your dance background and why you want to teach', button: 'Send application', required: ['name', 'email', 'city'] },
+    workshop: { label: 'Anything I should know? (optional)', button: 'Reserve a spot', required: ['name', 'email', 'city'] },
+    studio: { label: 'Tell me about your studio: poles, group sizes, dates that could work', button: 'Send', required: ['name', 'email', 'city', 'studio'] },
+  };
+
+  const setType = (type: string) => {
+    form.querySelectorAll<HTMLElement>('[data-for]').forEach((el) => {
+      el.hidden = !el.dataset.for!.split(' ').includes(type);
+    });
+    msgLabel.textContent = messages[type].label;
+    submit.textContent = messages[type].button;
+  };
+
+  // Prefill from ?type=workshop&ref=teaching-basics-berlin
+  const params = new URLSearchParams(location.search);
+  const initial = params.get('type');
+  if (initial && messages[initial]) {
+    form.querySelector<HTMLInputElement>(`input[name="type"][value="${initial}"]`)!.checked = true;
+  }
+  const ref = params.get('ref');
+  if (ref) {
+    form.querySelector<HTMLInputElement>('input[name="ref"]')!.value = ref;
+    const opt = form.querySelector<HTMLOptionElement>(`#workshop option[value="${CSS.escape(ref)}"]`);
+    if (opt) opt.selected = true;
+  }
+  setType(initial && messages[initial] ? initial : 'intensive');
+  form.querySelectorAll<HTMLInputElement>('input[name="type"]').forEach((r) => r.addEventListener('change', () => setType(r.value)));
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    errorBox.classList.add('hidden');
+    const type = (form.querySelector<HTMLInputElement>('input[name="type"]:checked')!).value;
+    const missing = messages[type].required.filter((n) => !(form.elements.namedItem(n) as HTMLInputElement).value.trim());
+    const email = (form.elements.namedItem('email') as HTMLInputElement).value;
+    const consent = (form.elements.namedItem('consent') as HTMLInputElement).checked;
+    if (missing.length || !/^\S+@\S+\.\S+$/.test(email) || !consent) {
+      errorBox.textContent = !consent && !missing.length ? 'Please tick the consent box so I can reply to you.' : 'Please fill in your name, a valid email and your city' + (type === 'studio' ? ', plus your studio name.' : '.');
+      errorBox.classList.remove('hidden');
+      const first = missing[0] ? (form.elements.namedItem(missing[0]) as HTMLElement) : null;
+      first?.focus();
+      return;
+    }
+    submit.disabled = true;
+    const label = submit.textContent;
+    submit.textContent = 'Sending…';
+    try {
+      const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Something went wrong.');
+      form.classList.add('hidden');
+      success.classList.remove('hidden');
+      if (type === 'studio') success.querySelector('[data-success-text]')!.textContent = 'Thank you for reaching out. I’ll reply to you personally within a few days with details and possible dates.';
+      if (type === 'workshop') success.querySelector('[data-success-text]')!.textContent = 'Your request is in. Check your inbox for the confirmation and payment details: your spot is held once payment is made.';
+      success.focus();
+      success.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } catch (err) {
+      errorBox.textContent = `${(err as Error).message} You can also email teachthepassion@gmail.com directly.`;
+      errorBox.classList.remove('hidden');
+      submit.disabled = false;
+      submit.textContent = label;
+    }
+  });
+</script>

@@ -1,0 +1,38 @@
+---
+interface Props {
+  eyebrow: string;
+  title: string;
+  lead?: string;
+}
+const { eyebrow, title, lead } = Astro.props;
+---
+
+<section class="relative overflow-hidden pt-36 pb-16 sm:pt-44 sm:pb-24">
+  <div class="mx-auto max-w-[90rem] px-5 sm:px-8">
+    <p class="eyebrow text-wine hero-rise">{eyebrow}</p>
+    <h1 class="display mt-5 max-w-6xl text-[clamp(3.4rem,10vw,9.5rem)] hero-rise" style="animation-delay:120ms">{title}</h1>
+    {lead && <p class="mt-8 max-w-2xl text-lg text-char/80 sm:text-xl hero-rise" style="animation-delay:240ms">{lead}</p>}
+    <slot />
+  </div>
+  <svg aria-hidden="true" class="pointer-events-none absolute top-24 -right-24 h-[34rem] w-[34rem] text-rose/60 sm:right-0" viewBox="0 0 400 400" fill="none" stroke="currentColor" stroke-width="1.2">
+    <path class="ribbon-line" d="M200 0 V400" />
+    <path class="ribbon-line" d="M200 30 C 320 60, 330 120, 200 150 S 70 230, 200 260 S 330 340, 200 380" />
+  </svg>
+</section>
+
+<style>
+  .hero-rise {
+    animation: rise 1.2s var(--ease-silk) both;
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(24px); }
+  }
+  .ribbon-line {
+    stroke-dasharray: 900;
+    stroke-dashoffset: 900;
+    animation: draw 3s var(--ease-silk) 0.3s forwards;
+  }
+  @keyframes draw {
+    to { stroke-dashoffset: 0; }
+  }
+</style>

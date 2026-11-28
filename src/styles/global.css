@@ -1,0 +1,164 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/figtree';
+
+@font-face {
+  font-family: 'Masvol';
+  src: url('/fonts/masvol-thin.woff2') format('woff2');
+  font-weight: 100 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@theme {
+  --color-ink: #1c1214;
+  --color-night: #2a1c1f;
+  --color-wine: #963b49;
+  --color-wine-deep: #6e2834;
+  --color-rose: #e7b4bc;
+  --color-petal: #f3cbd1;
+  --color-blush: #f3d6da;
+  --color-dust: #ad9195;
+  --color-char: #363132;
+
+  --font-display: 'Masvol', 'Figtree Variable', system-ui, sans-serif;
+  --font-sans: 'Figtree Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --ease-silk: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 5rem;
+  }
+  body {
+    @apply bg-blush text-char font-sans antialiased;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+  }
+  ::selection {
+    background: var(--color-wine);
+    color: var(--color-blush);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-wine);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+  .on-dark :focus-visible {
+    outline-color: var(--color-rose);
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+}
+
+@layer components {
+  /* Masvol is a thin display face: big, uppercase, slightly open tracking */
+  .display {
+    font-family: var(--font-display);
+    font-weight: 100;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    line-height: 0.92;
+  }
+  .eyebrow {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-3 rounded-full px-7 py-4 text-sm font-semibold tracking-[0.14em] uppercase transition-[background-color,color,transform] duration-300;
+    transition-timing-function: var(--ease-silk);
+  }
+  .btn:active {
+    transform: scale(0.98);
+  }
+  .btn-wine {
+    @apply bg-wine text-blush hover:bg-wine-deep;
+  }
+  .btn-rose {
+    @apply bg-rose text-ink hover:bg-blush;
+  }
+  .btn-line {
+    @apply border border-current hover:bg-char hover:text-blush;
+  }
+  .on-dark .btn-line {
+    @apply hover:bg-blush hover:text-ink;
+  }
+  .link {
+    @apply underline decoration-1 underline-offset-4 transition-colors hover:text-wine;
+  }
+  .prose-ttp {
+    @apply max-w-[62ch];
+  }
+  .prose-ttp > * + * {
+    margin-top: 1em;
+  }
+  .prose-ttp h2 {
+    @apply mt-12 text-xl font-semibold;
+  }
+  .prose-ttp h3 {
+    @apply mt-8 font-semibold;
+  }
+  .prose-ttp ul {
+    @apply list-disc pl-5;
+  }
+  .prose-ttp li + li {
+    margin-top: 0.35em;
+  }
+  .prose-ttp a {
+    @apply underline decoration-1 underline-offset-4 hover:text-wine;
+  }
+}
+
+/* Scroll reveal. Content is visible by default; JS adds .js-reveal to <html> only when motion is allowed. */
+.js-reveal [data-reveal] {
+  opacity: 0;
+  transform: translateY(28px);
+}
+.js-reveal [data-reveal].is-in {
+  opacity: 1;
+  transform: none;
+  transition: opacity 1s var(--ease-silk), transform 1.1s var(--ease-silk);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Lenis */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+/* Brand photo treatment: unifies mixed photos into the wine/blush palette */
+.tone {
+  position: relative;
+  isolation: isolate;
+}
+.tone img {
+  display: block;
+  filter: grayscale(1) contrast(1.06) brightness(0.98);
+}
+.tone::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(160deg, var(--color-rose), var(--color-wine));
+  mix-blend-mode: multiply;
+  opacity: 0.55;
+  pointer-events: none;
+}
+.tone-card::after {
+  z-index: -5;
+}

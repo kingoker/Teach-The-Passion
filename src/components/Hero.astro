@@ -1,0 +1,129 @@
+---
+import { Image } from 'astro:assets';
+import fallbackPhoto from '../assets/photos/01-hero-pole-bw.jpg';
+import { site, intakeDates, applyHref } from '../lib/site';
+
+const { intake } = site;
+const startsAt = `${intake.startDate}T10:00:00+01:00`;
+---
+
+<section
+  class="on-dark relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-ink text-blush"
+  data-dark-zone
+  data-hero
+  data-state="loading"
+>
+  <!-- Atmosphere -->
+  <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10">
+    <div class="absolute inset-0 bg-[radial-gradient(60%_55%_at_62%_45%,rgba(150,59,73,0.55),transparent_70%)]"></div>
+    <div class="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-ink to-transparent"></div>
+    <Image
+      src={fallbackPhoto}
+      alt=""
+      widths={[640, 1080, 1600]}
+      sizes="100vw"
+      loading="eager"
+      class="hero-fallback absolute inset-0 h-full w-full object-cover opacity-0 mix-blend-luminosity transition-opacity duration-700"
+    />
+  </div>
+
+  <!-- 3D pole sits between the headline and the controls -->
+  <canvas aria-hidden="true" class="pointer-events-none absolute inset-0 z-10 h-full w-full opacity-0 transition-opacity duration-1000" data-pole></canvas>
+
+  <div class="relative mx-auto flex w-full max-w-[90rem] flex-1 flex-col px-5 pt-28 pb-8 sm:px-8 lg:pt-32">
+    <p class="eyebrow text-rose hero-in" style="--d: 0">Heels pole instructor training · {intake.city}</p>
+
+    <h1 class="display relative z-0 mt-6 text-[clamp(4.4rem,min(15vw,21svh),15rem)] leading-[0.84]">
+      <span class="sr-only">Teach the Passion. Heels pole instructor training in Amsterdam</span>
+      <span aria-hidden="true" class="block hero-in" style="--d: 1">Teach</span>
+      <span aria-hidden="true" class="block pl-[8vw] text-rose hero-in" style="--d: 2">the</span>
+      <span aria-hidden="true" class="block hero-in" style="--d: 3">Passion</span>
+    </h1>
+
+    <div class="relative z-20 mt-auto grid gap-10 pt-12 lg:grid-cols-[minmax(0,30rem)_1fr] lg:items-end">
+      <div class="hero-in" style="--d: 4">
+        <p class="text-lg leading-relaxed text-blush/85 sm:text-xl">
+          For dancers with a base in heels or pole who are ready to teach. One week in person, a group of {intake.spotsTotal}, and my feedback on every class you lead.
+        </p>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a href={applyHref('intensive')} class="btn btn-rose">Apply now</a>
+          <a href="/intensive" class="btn btn-line">See the programme</a>
+        </div>
+      </div>
+
+      <dl class="hero-in grid grid-cols-2 gap-x-8 gap-y-5 rounded-3xl bg-ink/55 p-5 text-sm backdrop-blur-md sm:grid-cols-4 sm:px-7 lg:justify-self-end" style="--d: 5">
+        <div>
+          <dt class="eyebrow text-dust">Next group</dt>
+          <dd class="mt-1.5 font-medium">{intakeDates}</dd>
+        </div>
+        <div>
+          <dt class="eyebrow text-dust">Group size</dt>
+          <dd class="mt-1.5 font-medium">
+            {intake.showSpotsLeft ? `${intake.spotsLeft} of ${intake.spotsTotal} spots left` : `Max ${intake.spotsTotal} dancers`}
+          </dd>
+        </div>
+        <div>
+          <dt class="eyebrow text-dust">Format</dt>
+          <dd class="mt-1.5 font-medium">8 sessions, 16 hours</dd>
+        </div>
+        <div data-countdown={startsAt} hidden>
+          <dt class="eyebrow text-dust">Starts in</dt>
+          <dd class="mt-1.5 font-medium tabular-nums"><span data-d></span> days <span data-h></span> h <span data-m></span> min</dd>
+        </div>
+      </dl>
+    </div>
+  </div>
+
+  <a href="#statement" class="relative z-20 mx-auto mb-6 hidden flex-col items-center gap-2 text-xs tracking-[0.3em] text-blush/60 uppercase sm:flex" aria-label="Scroll to the next section">
+    <span>Scroll</span>
+    <span aria-hidden="true" class="scroll-cue block h-10 w-px bg-blush/40"></span>
+  </a>
+</section>
+
+<style>
+  [data-hero][data-state='ready'] [data-pole] {
+    opacity: 1;
+  }
+  @media (max-width: 767px) {
+    [data-hero][data-state='ready'] [data-pole] {
+      opacity: 0.75;
+    }
+  }
+  [data-hero][data-state='fallback'] .hero-fallback {
+    opacity: 0.28;
+  }
+  .hero-in {
+    animation: hero-in 1.3s var(--ease-silk) both;
+    animation-delay: calc(var(--d) * 110ms + 150ms);
+  }
+  @keyframes hero-in {
+    from {
+      opacity: 0;
+      transform: translateY(0.35em);
+      filter: blur(6px);
+    }
+  }
+  .scroll-cue {
+    transform-origin: top;
+    animation: cue 2.4s var(--ease-silk) infinite;
+  }
+  @keyframes cue {
+    0% { transform: scaleY(0); }
+    50% { transform: scaleY(1); transform-origin: top; }
+    51% { transform-origin: bottom; }
+    100% { transform: scaleY(0); transform-origin: bottom; }
+  }
+</style>
+
+<noscript><style>[data-hero] .hero-fallback { opacity: 0.28 !important; }</style></noscript>
+
+<script>
+  const hero = document.querySelector<HTMLElement>('[data-hero]');
+  if (hero) {
+    const boot = () =>
+      import('../scripts/pole-scene').then(({ mountPoleScene }) => mountPoleScene(hero)).catch(() => (hero.dataset.state = 'fallback'));
+    // Load three.js after first paint so text and buttons are interactive first
+    if ('requestIdleCallback' in window) requestIdleCallback(boot, { timeout: 1200 });
+    else setTimeout(boot, 300);
+  }
+</script>

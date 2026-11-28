@@ -1,0 +1,31 @@
+---
+import { journey } from '../data/course';
+---
+
+<section class="relative py-24 sm:py-32" aria-labelledby="journey-h">
+  <div class="mx-auto grid max-w-[90rem] gap-14 px-5 sm:px-8 lg:grid-cols-[1fr_1.3fr]">
+    <div class="lg:sticky lg:top-32 lg:self-start">
+      <p class="eyebrow text-wine" data-reveal>Your path</p>
+      <h2 id="journey-h" class="display mt-5 text-5xl sm:text-6xl" data-reveal="1">From application to your own class</h2>
+      <p class="mt-6 max-w-md text-char/80" data-reveal="2">Five steps, in this order. You always know what comes next and who to ask.</p>
+    </div>
+
+    <ol class="relative">
+      <svg aria-hidden="true" class="absolute top-2 left-[1.15rem] h-[calc(100%-1rem)] w-10 -translate-x-1/2 overflow-visible" viewBox="0 0 40 1000" preserveAspectRatio="none" fill="none">
+        <path d="M20 0 C 38 120, 2 220, 20 330 S 38 540, 20 660 S 2 880, 20 1000" stroke="var(--color-dust)" stroke-opacity="0.35" stroke-width="1.5" vector-effect="non-scaling-stroke" />
+        <path data-draw d="M20 0 C 38 120, 2 220, 20 330 S 38 540, 20 660 S 2 880, 20 1000" stroke="var(--color-wine)" stroke-width="2.5" vector-effect="non-scaling-stroke" />
+      </svg>
+      {
+        journey.map((step, i) => (
+          <li class="relative pb-14 pl-16 last:pb-0" data-reveal>
+            <span class="absolute top-0 left-0 flex h-[2.3rem] w-[2.3rem] items-center justify-center rounded-full bg-wine text-sm font-semibold text-blush">
+              {i + 1}
+            </span>
+            <h3 class="text-2xl font-semibold">{step.title}</h3>
+            <p class="mt-3 max-w-xl text-char/80">{step.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>

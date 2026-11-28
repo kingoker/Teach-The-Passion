@@ -1,0 +1,111 @@
+# Sveltia CMS: edit workshops, reviews and course settings at /admin.
+# Changes are saved as commits to GitHub; Vercel then rebuilds the site (about 1 minute).
+backend:
+  name: github
+  repo: kingoker/Teach-The-Passion
+  branch: main
+  # For "Sign in with GitHub" add an OAuth helper (see README). Until then, use "Sign in with token".
+  # base_url: https://ttp-cms-auth.<your-account>.workers.dev
+
+media_folder: public/uploads
+public_folder: /uploads
+site_url: https://www.teachthepassion.com
+display_url: https://www.teachthepassion.com
+logo_url: /favicon.svg
+
+collections:
+  - name: settings
+    label: Course settings
+    files:
+      - name: site
+        label: Dates, prices and contacts
+        file: src/data/site.json
+        format: json
+        fields:
+          - name: intake
+            label: Next group
+            widget: object
+            fields:
+              - { name: label, label: Name of the group, widget: string }
+              - { name: city, label: City, widget: string }
+              - { name: startDate, label: Start date, widget: datetime, time_format: false, date_format: "YYYY-MM-DD", format: "YYYY-MM-DD" }
+              - { name: endDate, label: End date, widget: datetime, time_format: false, date_format: "YYYY-MM-DD", format: "YYYY-MM-DD" }
+              - { name: spotsTotal, label: Spots in the group, widget: number, value_type: int }
+              - { name: spotsLeft, label: Spots left, widget: number, value_type: int }
+              - { name: showSpotsLeft, label: Show "spots left" on the site, widget: boolean }
+          - name: pricing
+            label: Prices (EUR)
+            widget: object
+            fields:
+              - { name: currency, label: Currency, widget: hidden }
+              - { name: full, label: Full price, widget: number, value_type: int }
+              - name: earlyBird
+                label: Early bird
+                widget: object
+                fields:
+                  - { name: enabled, label: Show early bird, widget: boolean }
+                  - { name: price, label: Early bird price, widget: number, value_type: int }
+                  - { name: until, label: "Valid until (text, e.g. 31 January)", widget: string, required: false }
+              - name: installments
+                label: Pay in parts
+                widget: object
+                fields:
+                  - { name: first, label: First payment, widget: number, value_type: int }
+                  - { name: rest, label: Next payments, widget: list, field: { name: amount, label: Amount, widget: number, value_type: int } }
+              - { name: deposit, label: Deposit, widget: number, value_type: int }
+              - { name: balanceDue, label: Balance due, widget: string }
+          - name: paymentLinks
+            label: Payment links (Stripe)
+            widget: object
+            fields:
+              - { name: earlyBird, label: Early bird, widget: string, required: false }
+              - { name: full, label: Pay in full, widget: string, required: false }
+              - { name: installments, label: Pay in parts, widget: string, required: false }
+              - { name: deposit, label: Deposit, widget: string, required: false }
+          - name: contact
+            label: Contact
+            widget: object
+            fields:
+              - { name: email, label: Email, widget: string }
+              - { name: instagram, label: Instagram link, widget: string }
+              - { name: instagramHandle, label: Instagram name, widget: string }
+              - { name: city, label: City, widget: string }
+
+  - name: workshops
+    label: Workshops
+    label_singular: Workshop
+    folder: src/content/workshops
+    create: true
+    slug: "{{slug}}-{{city}}-{{year}}"
+    summary: "{{date | date('YYYY-MM-DD')}} · {{city}} · {{title}}"
+    sortable_fields: [date, city]
+    fields:
+      - { name: title, label: Title, widget: string, default: Teaching Basics }
+      - { name: city, label: City, widget: string }
+      - { name: country, label: Country, widget: string, required: false }
+      - { name: studio, label: Studio, widget: string, required: false }
+      - { name: studioUrl, label: Studio website, widget: string, required: false }
+      - { name: date, label: Date, widget: datetime, time_format: false, date_format: "YYYY-MM-DD", format: "YYYY-MM-DD" }
+      - { name: time, label: "Start time (e.g. 12:00)", widget: string, required: false }
+      - { name: duration, label: Length, widget: string, default: 2 hours }
+      - { name: price, label: Price (EUR), widget: number, value_type: int, required: false }
+      - { name: spots, label: Spots, widget: number, value_type: int, required: false }
+      - { name: paymentLink, label: Payment link (sent in the confirmation email), widget: string, required: false }
+      - { name: published, label: Show on the site, widget: boolean, default: true }
+      - { name: summary, label: Short description, widget: text }
+      - { name: body, label: Details, widget: markdown }
+
+  - name: reviews
+    label: Reviews
+    label_singular: Review
+    folder: src/content/reviews
+    create: true
+    slug: "{{name}}"
+    summary: "{{name}} · {{city}}"
+    fields:
+      - { name: name, label: Name, widget: string }
+      - { name: city, label: City, widget: string, required: false }
+      - { name: role, label: "Role (e.g. Instructor at …)", widget: string, required: false }
+      - { name: quote, label: Review text, widget: text }
+      - { name: order, label: Order (smaller shows first), widget: number, value_type: int, default: 0 }
+      - { name: published, label: Show on the site, widget: boolean, default: true }

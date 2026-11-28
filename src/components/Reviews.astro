@@ -1,0 +1,27 @@
+---
+import { getReviews } from '../lib/site';
+const reviews = await getReviews();
+---
+
+{
+  reviews.length > 0 && (
+    <section class="mx-auto max-w-[90rem] px-5 pb-28 sm:px-8 sm:pb-36" aria-labelledby="reviews-h">
+      <p class="eyebrow text-wine" data-reveal>Voices from the course</p>
+      <h2 id="reviews-h" class="display mt-5 text-5xl sm:text-6xl" data-reveal="1">What dancers say</h2>
+      <ul class="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {reviews.map((r, i) => (
+          <li class="flex flex-col rounded-[2rem] bg-petal p-8" data-reveal={String(i % 3)}>
+            <blockquote class="flex flex-1 flex-col">
+              <p class="text-lg leading-relaxed">“{r.data.quote}”</p>
+              <footer class="mt-auto pt-8 text-sm">
+                <span class="font-semibold">{r.data.name}</span>
+                {r.data.city && <span class="text-char/70">, {r.data.city}</span>}
+                {r.data.role && <span class="block text-char/60">{r.data.role}</span>}
+              </footer>
+            </blockquote>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
