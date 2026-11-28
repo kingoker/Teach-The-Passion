@@ -17,7 +17,7 @@ const workshops = defineCollection({
     spots: z.number().nullish(),
     paymentLink: z.string().optional(),
     published: z.boolean().default(true),
-    summary: z.string(),
+    summary: z.string().optional(),
   }),
 });
 

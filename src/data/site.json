@@ -4,23 +4,25 @@
     "city": "Amsterdam",
     "startDate": "2027-03-21",
     "endDate": "2027-03-28",
-    "spotsTotal": 8,
-    "spotsLeft": 8,
-    "showSpotsLeft": false
+    "spotsTotal": 8
   },
   "pricing": {
     "currency": "EUR",
     "full": 1000,
-    "earlyBird": { "enabled": true, "price": 850, "until": "" },
-    "installments": { "first": 400, "rest": [300, 300] },
+    "earlyBird": {
+      "enabled": true,
+      "price": 850,
+      "until": ""
+    },
+    "installments": {
+      "first": 400,
+      "rest": [
+        300,
+        300
+      ]
+    },
     "deposit": 200,
     "balanceDue": "4 weeks before the start of the course"
-  },
-  "paymentLinks": {
-    "earlyBird": "",
-    "full": "",
-    "installments": "",
-    "deposit": ""
   },
   "contact": {
     "email": "teachthepassion@gmail.com",

@@ -1,8 +1,10 @@
 ---
 import '../styles/global.css';
-import ogPhoto from '../assets/photos/10-anastasia-bw-festival.jpg';
+import { photo, photos } from '../lib/photos';
 import { getImage } from 'astro:assets';
 import { site } from '../lib/site';
+
+const ogPhoto = photo(photos.hero.image);
 
 interface Props {
   title: string;
@@ -13,7 +15,7 @@ interface Props {
 
 const { title, description, noindex = false, jsonLd = [] } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const og = await getImage({ src: ogPhoto, width: 1200, height: 630, fit: 'cover', position: 'top', format: 'jpg' });
+const og = await getImage({ src: ogPhoto, width: 1200, height: 630, fit: 'cover', position: 'attention', format: 'jpg' });
 const ogUrl = new URL(og.src, Astro.site);
 ---
 
