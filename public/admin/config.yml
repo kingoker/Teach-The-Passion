@@ -128,7 +128,7 @@ collections:
   - name: reviews
     label: Reviews
     label_singular: Review
-    description: The first published review (smallest order number) is shown in "About me".
+    description: Published reviews are shown in the "Reviews" block, smallest order number first.
     folder: src/content/reviews
     create: true
     slug: "{{name}}"
@@ -136,6 +136,7 @@ collections:
     fields:
       - { name: name, label: Name, widget: string }
       - { name: city, label: City, widget: string, required: false }
-      - { name: quote, label: Review text (keep it short), widget: text }
+      - { name: quote, label: Short quote shown on the site (one or two sentences), widget: text }
+      - { name: image, label: Screenshot of the full message (optional), widget: image, required: false }
       - { name: order, label: Order (smaller shows first), widget: number, value_type: int, default: 0 }
       - { name: published, label: Show on the site, widget: boolean, default: true }

@@ -33,7 +33,18 @@ npm run check    # проверка типов
 | `public/_redirects` | Старые адреса (`/intensive`, `/faq`, `/blank` из Wix и т.д.) ведут на нужный блок главной |
 | `public/_headers` | Кэширование и заголовки безопасности |
 
-## Публикация на Cloudflare Pages
+## Публикация на Cloudflare Workers (основной вариант)
+
+В репозитории есть `wrangler.jsonc` и `worker/index.ts`: воркер отдаёт сайт из `dist/` и принимает форму на `/api/apply`.
+
+1. Cloudflare → Workers & Pages → Create → Import a repository → `kingoker/Teach-The-Passion`.
+2. Build command: `npm run build`. Deploy command: `npx wrangler deploy`. Имя воркера должно совпадать с `name` в `wrangler.jsonc` (`teach-the-passion`), иначе поменяй его там.
+3. Settings → Variables and Secrets: `RESEND_API_KEY` (secret), при желании `APPLY_FROM_EMAIL`, `APPLY_TO_EMAIL`.
+4. Settings → Domains & Routes → добавить `teachthepassion.com` и `www.teachthepassion.com`.
+
+Локально воркер можно запустить так: `npm run build && npx wrangler dev`.
+
+## Публикация на Cloudflare Pages (запасной вариант)
 
 1. [dash.cloudflare.com](https://dash.cloudflare.com) → Workers & Pages → Create → Pages → Connect to Git → `kingoker/Teach-The-Passion`.
 2. Framework preset: **Astro**. Build command `npm run build`, output directory `dist`. Production branch `main`.

@@ -28,6 +28,8 @@ const reviews = defineCollection({
     city: z.string().optional(),
     role: z.string().optional(),
     quote: z.string(),
+    /** Screenshot of the original message, path in src/assets/photos */
+    image: z.string().optional(),
     published: z.boolean().default(false),
     order: z.number().default(0),
   }),

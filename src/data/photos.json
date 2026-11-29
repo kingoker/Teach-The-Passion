@@ -1,21 +1,68 @@
 {
-  "hero": { "image": "/src/assets/photos/anastasia-red-boots.jpg", "alt": "Anastasia upside down on a pole in red boots, in front of a festival crowd", "caption": "Anastasia" },
+  "hero": {
+    "image": "/src/assets/photos/anastasia-studio-heels.jpg",
+    "alt": "Anastasia in heels at the pole in a bright studio, arching back",
+    "caption": "Anastasia"
+  },
   "reelTitle": "Passion, taught",
   "reel": [
-    { "image": "/src/assets/photos/anastasia-festival-bw.jpg", "alt": "Anastasia at the pole, black and white", "label": "Anastasia" },
-    { "image": "/src/assets/photos/temp-stage-light.jpg", "alt": "A dancer in burgundy light", "label": "Stage" },
-    { "image": "/src/assets/photos/anastasia-stage.jpg", "alt": "Anastasia kneeling by the pole on a dark stage", "label": "Performance" },
-    { "image": "/src/assets/photos/temp-heels.jpg", "alt": "Pole heels on the studio floor", "label": "Heels" },
-    { "image": "/src/assets/photos/anastasia-studio-bw.jpg", "alt": "Anastasia in the studio, black and white", "label": "Studio" },
-    { "image": "/src/assets/photos/anastasia-red-boots.jpg", "alt": "Anastasia upside down on a pole in red boots", "label": "Festival" }
+    {
+      "image": "/src/assets/photos/anastasia-festival-bw.jpg",
+      "alt": "Anastasia at the pole, black and white",
+      "label": "Anastasia"
+    },
+    {
+      "image": "/src/assets/photos/temp-stage-light.jpg",
+      "alt": "A dancer in burgundy light",
+      "label": "Stage"
+    },
+    {
+      "image": "/src/assets/photos/anastasia-stage.jpg",
+      "alt": "Anastasia kneeling by the pole on a dark stage",
+      "label": "Performance"
+    },
+    {
+      "image": "/src/assets/photos/temp-heels.jpg",
+      "alt": "Pole heels on the studio floor",
+      "label": "Heels"
+    },
+    {
+      "image": "/src/assets/photos/anastasia-studio-bw.jpg",
+      "alt": "Anastasia in the studio, black and white",
+      "label": "Studio"
+    },
+    {
+      "image": "/src/assets/photos/anastasia-red-boots.jpg",
+      "alt": "Anastasia upside down on a pole in red boots",
+      "label": "Festival"
+    }
   ],
   "course": [
-    { "image": "/src/assets/photos/temp-pole-performance.jpg", "title": "8 sessions", "text": "16 hours, mostly practice" },
-    { "image": "/src/assets/photos/temp-class.jpg", "title": "Real classes", "text": "You lead, I give feedback" },
-    { "image": "/src/assets/photos/temp-group.jpg", "title": "Max 8", "text": "Dancers per group" },
-    { "image": "/src/assets/photos/temp-pole-inverted.jpg", "title": "Certificate", "text": "After the final assessment" }
+    {
+      "image": "/src/assets/photos/temp-pole-performance.jpg",
+      "title": "8 sessions",
+      "text": "16 hours, mostly practice"
+    },
+    {
+      "image": "/src/assets/photos/temp-class.jpg",
+      "title": "Real classes",
+      "text": "You lead, I give feedback"
+    },
+    {
+      "image": "/src/assets/photos/temp-group.jpg",
+      "title": "Max 8",
+      "text": "Dancers per group"
+    },
+    {
+      "image": "/src/assets/photos/temp-pole-inverted.jpg",
+      "title": "Certificate",
+      "text": "After the final assessment"
+    }
   ],
   "workshops": "/src/assets/photos/temp-heels.jpg",
   "studios": "/src/assets/photos/temp-studio.jpg",
-  "about": { "image": "/src/assets/photos/anastasia-festival-bw.jpg", "alt": "Anastasia at the pole, black and white" }
+  "about": {
+    "image": "/src/assets/photos/anastasia-festival-bw.jpg",
+    "alt": "Anastasia at the pole, black and white"
+  }
 }
