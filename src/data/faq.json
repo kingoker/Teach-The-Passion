@@ -1,0 +1,136 @@
+{
+  "groups": [
+    {
+      "title": "Is it for me",
+      "questions": [
+        {
+          "question": "Do I need to be a certain age to join?",
+          "answer": "Yes — you must be 18+ to join."
+        },
+        {
+          "question": "Do I need prior experience in Pole Heels?",
+          "answer": "Yes, some experience is recommended. This course is built for dancers who already have basic heels foundations (and/or pole heels basics) and want to level up into teaching."
+        },
+        {
+          "question": "Who is this course NOT for?",
+          "answer": "This course is not designed for absolute beginners in pole or dancers without flow/choreo experience. It’s for dancers ready to train like instructors, practice teaching, and handle real feedback."
+        },
+        {
+          "question": "Do I need to be injury-free?",
+          "answer": "You should be able to train safely. If you have an injury, you can still apply, but you should check with a medical professional and disclose limitations so training can be adapted where possible."
+        },
+        {
+          "question": "Is this suitable if I’m not super flexible?",
+          "answer": "Yes. Flexibility helps, but it’s not a requirement. You’ll work within your range while improving technique and teaching skills."
+        },
+        {
+          "question": "Is course taught in English?",
+          "answer": "Yes, the course is delivered in English."
+        }
+      ]
+    },
+    {
+      "title": "The course",
+      "questions": [
+        {
+          "question": "How long is the course in total?",
+          "answer": "The program includes onboarding + 8 in-person training sessions, teaching practice, and a final assessment. Total length depends on the schedule format (weekly / weekends / intensive)."
+        },
+        {
+          "question": "How often do we meet? (weekly / weekends / intensive?)",
+          "answer": "It can run in different formats: weekly, weekend blocks, or intensive. The exact format is shared after acceptance during onboarding."
+        },
+        {
+          "question": "How long is each class?",
+          "answer": "Each session is a full training block (not a short drop-in class). Exact duration is shared with the schedule during onboarding."
+        },
+        {
+          "question": "Is attendance mandatory?",
+          "answer": "Yes — attendance is strongly expected, as you are training to teach, and the feedback and practice components require your active participation in the room."
+        },
+        {
+          "question": "What happens if I miss a class?",
+          "answer": "You’ll still get guidance in the private group chat, but in-person practice and feedback can’t be fully replaced. Depending on the program run, you may be given a catch-up task."
+        },
+        {
+          "question": "Is there homework or practice between sessions?",
+          "answer": "Yes — there will be light practice and short assignments to help you retain techniques, build teaching structure, and prepare to lead parts of the class."
+        },
+        {
+          "question": "Will I actually teach during the course?",
+          "answer": "Yes. During the teaching practice you lead real classes with fellow students."
+        },
+        {
+          "question": "How much feedback will I receive?",
+          "answer": "A lot. Feedback is built into the program and happens consistently during training + teaching practice."
+        },
+        {
+          "question": "Is feedback individual or group-based?",
+          "answer": "Both. You’ll get group notes plus individual corrections and coaching."
+        },
+        {
+          "question": "Will I create my own choreography?",
+          "answer": "Yes. You’ll learn choreography creation and will build your own pieces as part of your instructor development."
+        },
+        {
+          "question": "Will I practice cueing and leading warm-ups?",
+          "answer": "Yes — cueing, structure, and leading warm-ups are key instructor skills inside the program."
+        },
+        {
+          "question": "Will I get a certificate?",
+          "answer": "Yes. You’ll receive a certificate after the final assessment."
+        }
+      ]
+    },
+    {
+      "title": "Practical",
+      "questions": [
+        {
+          "question": "Where is the course held?",
+          "answer": "It’s held in-person at the training studio. The exact location is shared after acceptance, during onboarding."
+        },
+        {
+          "question": "How many students are in one group?",
+          "answer": "Small group — designed so everyone gets real feedback and teaching time."
+        },
+        {
+          "question": "Do I need to bring heels / knee pads / towel?",
+          "answer": "Yes — heels, knee pads, and a towel are necessary (plus water). Exact gear guidance is shared during onboarding."
+        },
+        {
+          "question": "Do I need my own pole?",
+          "answer": "No. You don’t need to own a pole to do the course."
+        },
+        {
+          "question": "Will you run this in other cities?",
+          "answer": "Yes — other cities are possible depending on demand and scheduling."
+        },
+        {
+          "question": "How can studios host this training?",
+          "answer": "Studios can host by reaching out to collaborate: confirm space, dates, equipment, and minimum group interest. Then the program can be brought to your city."
+        }
+      ]
+    },
+    {
+      "title": "Payments",
+      "questions": [
+        {
+          "question": "Are early bird prices available?",
+          "answer": "When available, early bird pricing is offered for limited time / limited spots."
+        },
+        {
+          "question": "Is the deposit refundable?",
+          "answer": "Usually, deposits are non-refundable because they reserve a limited spot. (Exact terms depend on the specific intake.)"
+        },
+        {
+          "question": "What is the cancellation policy?",
+          "answer": "Cancellation terms are provided before payment/confirmation and inside onboarding. Generally, policies depend on how close you are to the start date."
+        },
+        {
+          "question": "Can I transfer my spot to another dancer?",
+          "answer": "Sometimes yes — transfers may be allowed with approval and within a specific timeframe."
+        }
+      ]
+    }
+  ]
+}

@@ -1,120 +1,206 @@
 ---
-import { site } from '../lib/site';
-const { contact } = site;
+import { site, intakeDates } from '../lib/site';
+
+interface Props {
+  /** Upcoming workshops, e.g. "Berlin · 25 April 2027" */
+  workshops?: string[];
+}
+const { workshops = [] } = Astro.props;
+const { contact, intake } = site;
+
 const types = [
-  { value: 'intensive', label: 'The course' },
-  { value: 'workshop', label: 'A workshop' },
-  { value: 'studio', label: 'Hosting at my studio' },
+  { value: 'intensive', title: 'The course', note: `${intakeDates} · ${intake.city}` },
+  { value: 'workshop', title: 'A workshop', note: 'Teaching Basics · 2 hours' },
+  { value: 'studio', title: 'My studio', note: 'Host the course or a workshop' },
 ];
+const levels = ['Heels', 'Pole', 'Heels and pole', 'I already teach'];
 ---
 
-<form action="/api/apply" method="post" class="max-w-2xl" data-apply data-email={contact.email} novalidate>
+<form action="/api/apply" method="post" class="apply max-w-2xl" data-apply data-email={contact.email} novalidate>
+  <!-- 1. What -->
   <fieldset>
-    <legend class="label text-muted">I’m interested in</legend>
-    <div class="mt-4 flex flex-wrap gap-2">
+    <legend class="step"><span>1</span>What are you interested in?</legend>
+    <div class="mt-5 grid gap-3 sm:grid-cols-3">
       {types.map((t, i) => (
-        <label class="choice">
+        <label class="option">
           <input type="radio" name="type" value={t.value} checked={i === 0} />
-          <span>{t.label}</span>
+          <span class="option-box">
+            <span class="block text-lg font-semibold">{t.title}</span>
+            <span class="mt-1 block text-[0.9rem] opacity-80">{t.note}</span>
+          </span>
         </label>
       ))}
     </div>
-  </fieldset>
-  <input type="hidden" name="workshop" value="" />
 
-  <div class="mt-10 grid gap-x-8 gap-y-8 sm:grid-cols-2">
-    <label class="block">
-      <span class="label text-muted">Name</span>
-      <input class="field mt-1" name="name" autocomplete="name" required maxlength="120" aria-describedby="err-name" />
-      <span class="field-error mt-2 block text-sm font-medium text-wine" id="err-name" hidden>Please add your name.</span>
-    </label>
-    <label class="block">
-      <span class="label text-muted">Email</span>
-      <input class="field mt-1" type="email" name="email" autocomplete="email" required maxlength="200" aria-describedby="err-email" />
-      <span class="field-error mt-2 block text-sm font-medium text-wine" id="err-email" hidden>Please add an email I can reply to, like name@gmail.com.</span>
-    </label>
-    <label class="block">
-      <span class="label text-muted">Instagram <span class="font-normal normal-case tracking-normal">(optional)</span></span>
-      <input class="field mt-1" name="instagram" placeholder="@" maxlength="120" />
-    </label>
-    <label class="block">
-      <span class="label text-muted">City</span>
-      <input class="field mt-1" name="city" autocomplete="address-level2" required maxlength="120" aria-describedby="err-city" />
-      <span class="field-error mt-2 block text-sm font-medium text-wine" id="err-city" hidden>Please add your city.</span>
-    </label>
-    <label class="block" data-for="intensive workshop">
-      <span class="label text-muted">Your experience</span>
-      <select class="field mt-1" name="experience">
-        <option value="">Choose one</option>
-        <option>Heels</option>
-        <option>Pole</option>
-        <option>Heels and pole</option>
-        <option>I already teach</option>
-      </select>
-    </label>
-    <label class="block" data-for="studio" hidden>
-      <span class="label text-muted">Studio name</span>
-      <input class="field mt-1" name="studio" maxlength="160" aria-describedby="err-studio" />
-      <span class="field-error mt-2 block text-sm font-medium text-wine" id="err-studio" hidden>Please add your studio name.</span>
-    </label>
-    <label class="block sm:col-span-2">
-      <span class="label text-muted">Message <span class="font-normal normal-case tracking-normal">(optional)</span></span>
-      <textarea class="field mt-1 min-h-28 resize-y" name="message" rows="3" maxlength="4000" placeholder="Anything you’d like me to know"></textarea>
-    </label>
-  </div>
+    <div class="mt-6" data-for="workshop" hidden>
+      {workshops.length > 0 ? (
+        <label class="block">
+          <span class="field-label">Which workshop?</span>
+          <select class="field mt-1" name="workshop">
+            {workshops.map((w) => <option>{w}</option>)}
+            <option value="">The next one, whenever it is</option>
+          </select>
+        </label>
+      ) : (
+        <p class="rounded-xl bg-blush/70 px-4 py-3 text-[0.95rem]">No new dates yet. Leave your details and I’ll write to you as soon as the next workshop is announced.</p>
+      )}
+    </div>
+  </fieldset>
+
+  <!-- 2. About you -->
+  <fieldset class="mt-12">
+    <legend class="step"><span>2</span>About you</legend>
+    <div class="mt-5 grid gap-x-8 gap-y-7 sm:grid-cols-2">
+      <label class="block">
+        <span class="field-label">Your name</span>
+        <input class="field mt-1" name="name" autocomplete="name" required maxlength="120" placeholder="Anna" aria-describedby="err-name" />
+        <span class="field-error" id="err-name" hidden>Please add your name.</span>
+      </label>
+      <label class="block">
+        <span class="field-label">City</span>
+        <input class="field mt-1" name="city" autocomplete="address-level2" required maxlength="120" placeholder="Amsterdam" aria-describedby="err-city" />
+        <span class="field-error" id="err-city" hidden>Please add your city.</span>
+      </label>
+      <label class="block sm:col-span-2" data-for="studio" hidden>
+        <span class="field-label">Studio name</span>
+        <input class="field mt-1" name="studio" maxlength="160" placeholder="Your studio" aria-describedby="err-studio" />
+        <span class="field-error" id="err-studio" hidden>Please add your studio name.</span>
+      </label>
+    </div>
+
+    <div class="mt-8" data-for="intensive workshop">
+      <p class="field-label" id="level-label">Your dance background <span class="optional">(optional)</span></p>
+      <div class="mt-3 flex flex-wrap gap-2" role="radiogroup" aria-labelledby="level-label">
+        {levels.map((l) => (
+          <label class="choice">
+            <input type="radio" name="experience" value={l} />
+            <span>{l}</span>
+          </label>
+        ))}
+      </div>
+    </div>
+  </fieldset>
+
+  <!-- 3. Contact -->
+  <fieldset class="mt-12">
+    <legend class="step"><span>3</span>Where can I reply?</legend>
+    <div class="mt-5 grid gap-x-8 gap-y-7 sm:grid-cols-2">
+      <label class="block">
+        <span class="field-label">Email</span>
+        <input class="field mt-1" type="email" name="email" inputmode="email" autocomplete="email" required maxlength="200" placeholder="you@gmail.com" aria-describedby="err-email" />
+        <span class="field-error" id="err-email" hidden>Please add an email I can reply to, like you@gmail.com.</span>
+      </label>
+      <label class="block">
+        <span class="field-label">Instagram <span class="optional">(optional)</span></span>
+        <input class="field mt-1" name="instagram" maxlength="120" placeholder="@yourname" autocapitalize="off" spellcheck="false" />
+      </label>
+      <label class="block sm:col-span-2">
+        <span class="field-label">Anything you’d like me to know? <span class="optional">(optional)</span></span>
+        <textarea class="field mt-1 min-h-24 resize-y" name="message" rows="3" maxlength="4000" placeholder="How long you’ve been dancing, where you’d like to teach, questions…" data-message></textarea>
+      </label>
+    </div>
+  </fieldset>
 
   <!-- Bots fill in hidden fields -->
   <div class="hidden" aria-hidden="true"><input name="company_url" tabindex="-1" autocomplete="off" /></div>
 
-  <label class="mt-8 flex items-start gap-3 text-[0.95rem] text-muted">
-    <input type="checkbox" name="consent" required class="mt-1 size-4 accent-wine" aria-describedby="err-consent" />
-    <span>You can use my details to reply to me. <a class="link text-char" href="/privacy">Privacy policy</a></span>
+  <label class="mt-10 flex items-start gap-3 text-[0.95rem]">
+    <input type="checkbox" name="consent" required class="mt-0.5 size-5 shrink-0 accent-wine" aria-describedby="err-consent" />
+    <span>You can use these details to reply to me. <a class="link text-wine" href="/privacy" target="_blank">Privacy policy</a></span>
   </label>
-  <span class="field-error mt-2 block text-sm font-medium text-wine" id="err-consent" hidden>Please tick the box so I can reply to you.</span>
+  <span class="field-error" id="err-consent" hidden>Please tick the box so I can reply to you.</span>
 
-  <div class="mt-10 flex flex-wrap items-center gap-x-6 gap-y-4">
-    <button type="submit" class="btn btn-wine disabled:opacity-60" data-submit>Send application <span class="arrow" aria-hidden="true">→</span></button>
-    <p class="text-[0.95rem] text-muted">
-      Or write to <a class="link text-char" href={`mailto:${contact.email}`}>{contact.email}</a>
-    </p>
+  <div class="mt-8">
+    <button type="submit" class="btn btn-wine btn-lg w-full disabled:opacity-60 sm:w-auto" data-submit>
+      <span data-submit-label>Send my application</span> <span class="arrow" aria-hidden="true">→</span>
+    </button>
+    <p class="mt-4 text-[0.95rem] text-muted">Nothing to pay now. I reply personally within a few days. You can also write to <a class="link text-char" href={`mailto:${contact.email}`}>{contact.email}</a>.</p>
   </div>
-  <p class="mt-6 min-h-6 text-[0.95rem] font-medium text-wine" role="status" aria-live="polite" data-status></p>
+  <p class="mt-4 min-h-6 text-[0.95rem] font-medium text-wine" role="status" aria-live="polite" data-status></p>
 </form>
 
-<div class="max-w-xl border-l border-wine pl-6" data-done hidden tabindex="-1">
-  <p class="display text-5xl text-wine">Thank you</p>
-  <p class="mt-4 text-lg">I’ve got your message and I’ll read it personally. Expect a reply from {contact.email} within a few days.</p>
+<div class="max-w-xl" data-done hidden tabindex="-1">
+  <p class="display text-6xl text-wine">Thank you</p>
+  <p class="mt-4 text-lg">Your message is with me. Here’s what happens next:</p>
+  <ol class="mt-6 space-y-4">
+    <li class="flex gap-4"><span class="step-dot">1</span><span>I read it myself, usually within a few days.</span></li>
+    <li class="flex gap-4"><span class="step-dot">2</span><span>I reply from {contact.email}. Check your spam folder just in case.</span></li>
+    <li class="flex gap-4"><span class="step-dot">3</span><span data-done-last>We set up a short chat to see if the course is right for you.</span></li>
+  </ol>
 </div>
+
+<style is:global>
+  .apply .step { display: flex; align-items: center; gap: 0.75rem; font-size: 1.25rem; font-weight: 600; color: var(--color-char); }
+  .apply .step > span, .step-dot {
+    display: inline-grid; place-items: center; flex-shrink: 0; width: 2rem; height: 2rem; border-radius: 999px;
+    background: var(--color-wine); color: #fff; font-size: 0.9rem; font-weight: 600;
+  }
+  .apply .field-label { display: block; font-size: 0.95rem; font-weight: 600; color: var(--color-char); }
+  .apply .optional { font-weight: 400; color: var(--color-muted); }
+  .apply .field-error { display: block; margin-top: 0.4rem; font-size: 0.875rem; font-weight: 500; color: var(--color-wine); }
+  .apply .field-error[hidden] { display: none; }
+
+  /* Big tappable choice cards */
+  .option { position: relative; display: block; cursor: pointer; }
+  .option input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+  .option-box {
+    display: block; height: 100%; padding: 1rem 1.1rem; border-radius: 1rem; background: color-mix(in oklab, #fff 55%, transparent);
+    box-shadow: inset 0 0 0 1px var(--color-dust); transition: background-color 0.25s, color 0.25s, box-shadow 0.25s, transform 0.4s var(--ease-silk);
+  }
+  .option:hover .option-box { transform: translateY(-2px); }
+  .option input:checked + .option-box { background: var(--color-wine); color: #fff; box-shadow: none; }
+  .option input:focus-visible + .option-box { outline: 2px solid var(--color-wine); outline-offset: 3px; }
+</style>
 
 <script>
   const form = document.querySelector<HTMLFormElement>('[data-apply]')!;
   const done = document.querySelector<HTMLElement>('[data-done]')!;
   const status = form.querySelector<HTMLElement>('[data-status]')!;
   const submit = form.querySelector<HTMLButtonElement>('[data-submit]')!;
-  const workshopField = form.elements.namedItem('workshop') as HTMLInputElement;
+  const submitLabel = form.querySelector<HTMLElement>('[data-submit-label]')!;
+  const message = form.querySelector<HTMLTextAreaElement>('[data-message]')!;
+
+  const copy: Record<string, { button: string; hint: string; last: string }> = {
+    intensive: { button: 'Send my application', hint: 'How long you’ve been dancing, where you’d like to teach, questions…', last: 'We set up a short chat to see if the course is right for you.' },
+    workshop: { button: 'Book my spot', hint: 'Questions about the workshop, or which city you’d like it in…', last: 'You get the workshop details and how to pay for your spot.' },
+    studio: { button: 'Send studio request', hint: 'Your studio’s city, size, poles, and dates that could work…', last: 'We talk about dates, space and terms for your studio.' },
+  };
 
   const showFor = (type: string) => {
     form.querySelectorAll<HTMLElement>('[data-for]').forEach((el) => {
       el.hidden = !el.dataset.for!.split(' ').includes(type);
     });
     (form.elements.namedItem('studio') as HTMLInputElement).required = type === 'studio';
+    const c = copy[type] ?? copy.intensive;
+    submitLabel.textContent = c.button;
+    message.placeholder = c.hint;
+    done.querySelector('[data-done-last]')!.textContent = c.last;
   };
+  const pick = (type: string) => {
+    const radio = form.querySelector<HTMLInputElement>(`input[name="type"][value="${type}"]`);
+    if (radio) { radio.checked = true; showFor(type); }
+  };
+
   form.addEventListener('change', (e) => {
     const t = e.target as HTMLInputElement;
-    if (t.name === 'type') {
-      showFor(t.value);
-      if (t.value !== 'workshop') workshopField.value = '';
-    }
+    if (t.name === 'type') showFor(t.value);
   });
 
-  // "Book" and "Invite me to your studio" links preselect the right option
+  // "Book a spot" and "Invite me to your studio" buttons preselect the right option
   document.querySelectorAll<HTMLElement>('[data-pick]').forEach((a) =>
     a.addEventListener('click', () => {
-      const radio = form.querySelector<HTMLInputElement>(`input[name="type"][value="${a.dataset.pick}"]`);
-      if (radio) { radio.checked = true; showFor(radio.value); }
-      workshopField.value = a.dataset.workshop ?? '';
+      pick(a.dataset.pick!);
+      const select = form.querySelector<HTMLSelectElement>('select[name="workshop"]');
+      if (select && a.dataset.workshop) select.value = a.dataset.workshop;
     }),
   );
+
+  // Instagram: accept a full link or a name, keep it as @name
+  const insta = form.elements.namedItem('instagram') as HTMLInputElement;
+  insta.addEventListener('blur', () => {
+    const v = insta.value.trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/[/?].*$/, '').replace(/^@+/, '');
+    insta.value = v ? `@${v}` : '';
+  });
 
   // Clear a field's error as soon as it is fixed
   form.addEventListener('input', (e) => {
@@ -143,7 +229,8 @@ const types = [
       return;
     }
     submit.disabled = true;
-    status.textContent = 'Sending…';
+    submitLabel.dataset.label = submitLabel.textContent ?? '';
+    submitLabel.textContent = 'Sending…';
     try {
       const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { accept: 'application/json' } });
       const data = await res.json().catch(() => ({}));
@@ -156,6 +243,7 @@ const types = [
       const mail = form.dataset.email!;
       const link = Object.assign(document.createElement('a'), { href: `mailto:${mail}`, className: 'link', textContent: mail });
       status.replaceChildren(`${msg || 'Your message couldn’t be sent right now.'} Please write to `, link, ' instead.');
+      submitLabel.textContent = submitLabel.dataset.label ?? 'Send';
       submit.disabled = false;
     }
   });
