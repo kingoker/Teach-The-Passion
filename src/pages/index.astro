@@ -101,14 +101,47 @@ const jsonLd = [
   description={`Become a heels pole instructor. Small in-person group in Amsterdam, teaching practice on real classes and personal feedback from Anastasia. Next group ${intakeDates}.`}
   jsonLd={jsonLd}
 >
-  <!-- Top bar: lives on the hero only -->
-  <header class="absolute inset-x-0 top-0 z-30 flex items-center justify-between px-5 py-5 text-wine sm:px-10 sm:py-7">
-    <a href="/" aria-label="Teach the Passion, home"><Logo class="h-11 w-auto sm:h-14" /></a>
-    <nav aria-label="Sections" class="hidden items-center gap-8 text-[0.95rem] text-char lg:flex">
-      {nav.map((n) => <a href={`#${n.id}`} class="link-soft inline-flex min-h-11 items-center">{n.label}</a>)}
-    </nav>
-    <a href="#apply" class="btn btn-line min-h-11 text-char">Apply</a>
+  <!-- Header: always on screen; transparent over the hero, a solid bar once the page scrolls -->
+  <header class="site-header fixed inset-x-0 top-0 z-50" data-header>
+    <div class="mx-auto flex h-[4.5rem] max-w-[90rem] items-center justify-between gap-6 px-5 sm:h-20 sm:px-10">
+      <a href="/" class="flex shrink-0 items-center gap-3 text-wine" aria-label="Teach the Passion, home">
+        <Logo class="h-10 w-auto sm:h-12" />
+        <span class="hidden font-display text-[1.35rem] leading-none font-thin tracking-[0.04em] uppercase xl:inline">Teach the Passion</span>
+      </a>
+      <nav aria-label="Sections" class="hidden lg:block">
+        <ul class="flex items-center gap-1">
+          {nav.map((n) => (
+            <li><a href={`#${n.id}`} class="nav-link" data-nav={n.id}>{n.label}</a></li>
+          ))}
+        </ul>
+      </nav>
+      <div class="flex items-center gap-2">
+        <a href="#apply" class="btn btn-wine min-h-11 px-5 text-[0.9rem] sm:px-6"><span class="sm:hidden">Apply</span><span class="hidden sm:inline">Apply now</span></a>
+        <button type="button" class="menu-btn lg:hidden" aria-expanded="false" aria-controls="menu" data-menu-btn>
+          <span class="sr-only" data-menu-label>Open menu</span>
+          <span class="bars" aria-hidden="true"><i></i><i></i></span>
+        </button>
+      </div>
+    </div>
   </header>
+
+  <!-- Phone menu: full screen -->
+  <div id="menu" class="menu fixed inset-0 z-40 flex flex-col bg-powder px-5 pt-28 pb-10 sm:px-10 lg:hidden" hidden data-menu>
+    <nav aria-label="Menu">
+      <ul class="space-y-1">
+        {nav.map((n, i) => (
+          <li style={`--i:${i}`}><a href={`#${n.id}`} class="menu-link display block py-2 text-[clamp(2.5rem,11vw,4rem)] text-wine" data-menu-link>{n.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+    <div class="mt-auto space-y-4">
+      <a href="#apply" class="btn btn-wine btn-lg w-full" data-menu-link>Apply for the course <span class="arrow" aria-hidden="true">→</span></a>
+      <p class="flex flex-wrap justify-between gap-x-6 text-muted">
+        <a class="link inline-flex min-h-11 items-center" href={`mailto:${contact.email}`}>{contact.email}</a>
+        <a class="link inline-flex min-h-11 items-center" href={contact.instagram} target="_blank" rel="noopener">Instagram</a>
+      </p>
+    </div>
+  </div>
 
   <main id="main">
     <!-- 1. Hero: the name set huge beside a tall arched portrait -->
@@ -368,7 +401,6 @@ const jsonLd = [
     </div>
   </main>
 
-  <a href="#apply" class="btn btn-wine fixed right-4 bottom-4 z-40 shadow-xl shadow-ink/20 sm:right-8 sm:bottom-8" data-float aria-hidden="true" tabindex="-1">Apply for the course</a>
 </Base>
 
 <style is:global>
@@ -409,8 +441,38 @@ const jsonLd = [
 
   .closing { margin-bottom: -0.12em; }
 
-  [data-float] { opacity: 0; translate: 0 1rem; pointer-events: none; transition: opacity 0.5s, translate 0.5s var(--ease-silk); }
-  [data-float].is-on { opacity: 1; translate: 0 0; pointer-events: auto; }
+  /* Header */
+  .site-header { transition: background-color 0.35s, box-shadow 0.35s, backdrop-filter 0.35s; }
+  .site-header.is-solid {
+    background: color-mix(in oklab, var(--color-powder) 88%, transparent);
+    backdrop-filter: blur(14px) saturate(1.2);
+    -webkit-backdrop-filter: blur(14px) saturate(1.2);
+    box-shadow: 0 1px 0 color-mix(in oklab, var(--color-dust) 45%, transparent);
+  }
+  .nav-link {
+    position: relative; display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 0.9rem;
+    font-size: 0.95rem; font-weight: 500; color: var(--color-char); transition: color 0.25s;
+  }
+  .nav-link::after {
+    content: ''; position: absolute; left: 0.9rem; right: 0.9rem; bottom: 0.55rem; height: 1.5px;
+    background: var(--color-wine); transform: scaleX(0); transform-origin: left; transition: transform 0.45s var(--ease-silk);
+  }
+  .nav-link:hover, .nav-link[aria-current='true'] { color: var(--color-wine); }
+  .nav-link:hover::after, .nav-link[aria-current='true']::after { transform: scaleX(1); }
+
+  .menu-btn { display: none; }
+  @media (max-width: 1023.98px) { .menu-btn { display: grid; } }
+  .menu-btn { place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--color-dust); color: var(--color-char); }
+  .menu-btn .bars { position: relative; width: 1.1rem; height: 0.6rem; }
+  .menu-btn i { position: absolute; left: 0; right: 0; height: 1.5px; background: currentColor; transition: transform 0.4s var(--ease-silk), top 0.4s var(--ease-silk); }
+  .menu-btn i:first-child { top: 0; }
+  .menu-btn i:last-child { top: calc(100% - 1.5px); }
+  .menu-btn[aria-expanded='true'] i:first-child { top: calc(50% - 0.75px); transform: rotate(45deg); }
+  .menu-btn[aria-expanded='true'] i:last-child { top: calc(50% - 0.75px); transform: rotate(-45deg); }
+  .menu:not([hidden]) { animation: menu-in 0.45s var(--ease-silk) both; }
+  .menu:not([hidden]) li { animation: rise 0.6s var(--ease-silk) both; animation-delay: calc(0.05s + var(--i) * 0.05s); }
+  @keyframes menu-in { from { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .menu:not([hidden]), .menu:not([hidden]) li { animation: none; } }
 </style>
 
 <script>
@@ -449,18 +511,34 @@ const jsonLd = [
     size();
   }
 
-  // Floating "Apply now" after the hero, hidden while another apply button or the form is on screen
-  const float = document.querySelector<HTMLElement>('[data-float]');
-  const hero = document.querySelector('[data-hero]');
-  if (float && hero) {
-    let pastHero = false;
-    const visible = new Set<Element>();
-    const update = () => float.classList.toggle('is-on', pastHero && visible.size === 0);
-    new IntersectionObserver(([e]) => { pastHero = !e.isIntersecting; update(); }).observe(hero);
-    const others = new IntersectionObserver((entries) => {
-      entries.forEach((e) => (e.isIntersecting ? visible.add(e.target) : visible.delete(e.target)));
-      update();
-    });
-    document.querySelectorAll('main a.btn[href="#apply"]:not([data-pick]), #apply').forEach((el) => others.observe(el));
-  }
+  // Header: solid bar once the hero starts to scroll away; current section underlined
+  const header = document.querySelector<HTMLElement>('[data-header]')!;
+  const solid = () => header.classList.toggle('is-solid', scrollY > 24);
+  addEventListener('scroll', solid, { passive: true });
+  solid();
+  const navLinks = [...document.querySelectorAll<HTMLAnchorElement>('[data-nav]')];
+  const spy = new IntersectionObserver(
+    (entries) => entries.forEach((e) => {
+      if (e.isIntersecting) navLinks.forEach((a) => a.setAttribute('aria-current', String(a.dataset.nav === e.target.id)));
+    }),
+    { rootMargin: '-45% 0px -50% 0px' },
+  );
+  navLinks.forEach((a) => { const el = document.getElementById(a.dataset.nav!); if (el) spy.observe(el); });
+
+  // Phone menu
+  const menu = document.querySelector<HTMLElement>('[data-menu]')!;
+  const menuBtn = document.querySelector<HTMLButtonElement>('[data-menu-btn]')!;
+  const menuLabel = menuBtn.querySelector('[data-menu-label]')!;
+  const setMenu = (open: boolean) => {
+    menu.hidden = !open;
+    menuBtn.setAttribute('aria-expanded', String(open));
+    menuLabel.textContent = open ? 'Close menu' : 'Open menu';
+    document.documentElement.style.overflow = open ? 'hidden' : '';
+    header.classList.toggle('is-solid', open || scrollY > 24);
+    if (open) menu.querySelector<HTMLElement>('a')?.focus();
+  };
+  menuBtn.addEventListener('click', () => setMenu(menu.hasAttribute('hidden')));
+  menu.querySelectorAll('[data-menu-link]').forEach((a) => a.addEventListener('click', () => setMenu(false)));
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) { setMenu(false); menuBtn.focus(); } });
+  matchMedia('(min-width: 1024px)').addEventListener('change', (m) => { if (m.matches) setMenu(false); });
 </script>
