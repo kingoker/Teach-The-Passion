@@ -82,8 +82,11 @@
     font-weight: 600;
     font-size: 0.95rem;
     letter-spacing: 0.01em;
-    transition: background-color 0.25s, color 0.25s, transform 0.4s var(--ease-silk);
+    transition: background-color 0.25s, color 0.25s, box-shadow 0.25s, transform 0.4s var(--ease-silk);
   }
+  /* Buttons step up on hover and press on click */
+  .btn:hover { transform: translateY(-2px); }
+  .btn:active { transform: translateY(0) scale(0.97); transition-duration: 0.1s; }
   .btn-lg { min-height: 3.75rem; padding: 0 2.2rem; font-size: 1.05rem; }
   .btn-wine { background: var(--color-wine); color: #fff; }
   .btn-rose { background: var(--color-rose); color: var(--color-ink); }
@@ -95,6 +98,7 @@
   .btn-wine:hover { background: var(--color-wine-deep); }
   .btn-line { box-shadow: inset 0 0 0 1px currentColor; }
   .btn-line:hover { background: var(--color-char); color: var(--color-powder); box-shadow: none; }
+  .btn-line.text-white:hover { background: #fff; color: var(--color-ink); }
   .btn .arrow { transition: transform 0.4s var(--ease-silk); }
   .btn:hover .arrow { transform: translateX(4px); }
 
@@ -121,6 +125,7 @@
     transition: border-color 0.25s;
   }
   .field::placeholder { color: color-mix(in oklab, var(--color-muted) 70%, transparent); }
+  .field[aria-invalid='true'] { border-bottom-color: var(--color-wine); }
   .field:focus { outline: none; border-bottom-color: var(--color-wine); box-shadow: 0 1px 0 0 var(--color-wine); }
   select.field { appearance: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23963b49' stroke-width='1.5'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 0.2rem center; }
 

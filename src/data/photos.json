@@ -4,22 +4,17 @@
     "alt": "Anastasia in heels at the pole in a bright studio, arching back",
     "caption": "Anastasia"
   },
-  "reelTitle": "Passion, taught",
+  "reelTitle": "Inside the course",
   "reel": [
     {
       "image": "/src/assets/photos/anastasia-festival-bw.jpg",
-      "alt": "Anastasia at the pole, black and white",
-      "label": "Anastasia"
-    },
-    {
-      "image": "/src/assets/photos/temp-stage-light.jpg",
-      "alt": "A dancer in burgundy light",
-      "label": "Stage"
+      "alt": "Anastasia at the pole at an outdoor festival, black and white",
+      "label": "Festival"
     },
     {
       "image": "/src/assets/photos/anastasia-stage.jpg",
       "alt": "Anastasia kneeling by the pole on a dark stage",
-      "label": "Performance"
+      "label": "Stage"
     },
     {
       "image": "/src/assets/photos/temp-heels.jpg",
@@ -34,27 +29,27 @@
     {
       "image": "/src/assets/photos/anastasia-red-boots.jpg",
       "alt": "Anastasia upside down on a pole in red boots",
-      "label": "Festival"
+      "label": "Red boots"
     }
   ],
   "course": [
     {
-      "image": "/src/assets/photos/temp-pole-performance.jpg",
+      "image": "/src/assets/photos/anastasia-red-boots.jpg",
       "title": "8 sessions",
       "text": "16 hours, mostly practice"
     },
     {
-      "image": "/src/assets/photos/temp-class.jpg",
+      "image": "/src/assets/photos/anastasia-stage.jpg",
       "title": "Real classes",
       "text": "You lead, I give feedback"
     },
     {
-      "image": "/src/assets/photos/temp-group.jpg",
+      "image": "/src/assets/photos/anastasia-studio-bw.jpg",
       "title": "Max 8",
       "text": "Dancers per group"
     },
     {
-      "image": "/src/assets/photos/temp-pole-inverted.jpg",
+      "image": "/src/assets/photos/anastasia-festival-bw.jpg",
       "title": "Certificate",
       "text": "After the final assessment"
     }

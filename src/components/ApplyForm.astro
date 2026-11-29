@@ -25,11 +25,13 @@ const types = [
   <div class="mt-10 grid gap-x-8 gap-y-8 sm:grid-cols-2">
     <label class="block">
       <span class="label text-muted">Name</span>
-      <input class="field mt-1" name="name" autocomplete="name" required maxlength="120" />
+      <input class="field mt-1" name="name" autocomplete="name" required maxlength="120" aria-describedby="err-name" />
+      <span class="field-error mt-2 block text-sm font-medium text-wine" id="err-name" hidden>Please add your name.</span>
     </label>
     <label class="block">
       <span class="label text-muted">Email</span>
-      <input class="field mt-1" type="email" name="email" autocomplete="email" required maxlength="200" />
+      <input class="field mt-1" type="email" name="email" autocomplete="email" required maxlength="200" aria-describedby="err-email" />
+      <span class="field-error mt-2 block text-sm font-medium text-wine" id="err-email" hidden>Please add an email I can reply to, like name@gmail.com.</span>
     </label>
     <label class="block">
       <span class="label text-muted">Instagram <span class="font-normal normal-case tracking-normal">(optional)</span></span>
@@ -37,7 +39,8 @@ const types = [
     </label>
     <label class="block">
       <span class="label text-muted">City</span>
-      <input class="field mt-1" name="city" autocomplete="address-level2" required maxlength="120" />
+      <input class="field mt-1" name="city" autocomplete="address-level2" required maxlength="120" aria-describedby="err-city" />
+      <span class="field-error mt-2 block text-sm font-medium text-wine" id="err-city" hidden>Please add your city.</span>
     </label>
     <label class="block" data-for="intensive workshop">
       <span class="label text-muted">Your experience</span>
@@ -51,7 +54,8 @@ const types = [
     </label>
     <label class="block" data-for="studio" hidden>
       <span class="label text-muted">Studio name</span>
-      <input class="field mt-1" name="studio" maxlength="160" />
+      <input class="field mt-1" name="studio" maxlength="160" aria-describedby="err-studio" />
+      <span class="field-error mt-2 block text-sm font-medium text-wine" id="err-studio" hidden>Please add your studio name.</span>
     </label>
     <label class="block sm:col-span-2">
       <span class="label text-muted">Message <span class="font-normal normal-case tracking-normal">(optional)</span></span>
@@ -63,12 +67,13 @@ const types = [
   <div class="hidden" aria-hidden="true"><input name="company_url" tabindex="-1" autocomplete="off" /></div>
 
   <label class="mt-8 flex items-start gap-3 text-[0.95rem] text-muted">
-    <input type="checkbox" name="consent" required class="mt-1 size-4 accent-wine" />
+    <input type="checkbox" name="consent" required class="mt-1 size-4 accent-wine" aria-describedby="err-consent" />
     <span>You can use my details to reply to me. <a class="link text-char" href="/privacy">Privacy policy</a></span>
   </label>
+  <span class="field-error mt-2 block text-sm font-medium text-wine" id="err-consent" hidden>Please tick the box so I can reply to you.</span>
 
   <div class="mt-10 flex flex-wrap items-center gap-x-6 gap-y-4">
-    <button type="submit" class="btn btn-wine disabled:opacity-60" data-submit>Send <span class="arrow" aria-hidden="true">→</span></button>
+    <button type="submit" class="btn btn-wine disabled:opacity-60" data-submit>Send application <span class="arrow" aria-hidden="true">→</span></button>
     <p class="text-[0.95rem] text-muted">
       Or write to <a class="link text-char" href={`mailto:${contact.email}`}>{contact.email}</a>
     </p>
@@ -111,13 +116,30 @@ const types = [
     }),
   );
 
+  // Clear a field's error as soon as it is fixed
+  form.addEventListener('input', (e) => {
+    const el = e.target as HTMLInputElement;
+    const id = el.getAttribute('aria-describedby');
+    if (id?.startsWith('err-') && el.checkValidity()) {
+      document.getElementById(id)!.hidden = true;
+      el.removeAttribute('aria-invalid');
+    }
+  });
+
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     status.textContent = '';
-    if (!form.checkValidity()) {
-      const bad = form.querySelector<HTMLInputElement>(':invalid');
-      status.textContent = bad?.name === 'consent' ? 'Please tick the box so I can reply to you.' : 'Please fill in your name, a valid email and your city.';
-      bad?.focus();
+    // Each problem is shown under its own field
+    let first: HTMLInputElement | null = null;
+    form.querySelectorAll<HTMLInputElement>('input[aria-describedby^="err-"]').forEach((el) => {
+      const msg = document.getElementById(el.getAttribute('aria-describedby')!)!;
+      const bad = !el.closest('[hidden]') && !el.checkValidity();
+      msg.hidden = !bad;
+      el.setAttribute('aria-invalid', String(bad));
+      if (bad && !first) first = el;
+    });
+    if (first) {
+      (first as HTMLInputElement).focus();
       return;
     }
     submit.disabled = true;

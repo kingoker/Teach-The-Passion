@@ -56,11 +56,11 @@ const ogUrl = new URL(og.src, Astro.site);
     <footer class="border-t border-dust/40 px-5 py-10 text-sm text-muted sm:px-8">
       <div class="mx-auto flex max-w-6xl flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <p>© {new Date().getFullYear()} Teach the Passion · {site.contact.city}</p>
-        <nav aria-label="Footer" class="flex flex-wrap gap-x-6 gap-y-2">
-          <a class="link" href={`mailto:${site.contact.email}`}>{site.contact.email}</a>
-          <a class="link" href={site.contact.instagram} rel="me noopener" target="_blank">Instagram</a>
-          <a class="link" href="/privacy">Privacy</a>
-          <a class="link" href="/terms">Terms</a>
+        <nav aria-label="Footer" class="-my-3 flex flex-wrap gap-x-6">
+          <a class="link inline-flex min-h-11 items-center" href={`mailto:${site.contact.email}`}>{site.contact.email}</a>
+          <a class="link inline-flex min-h-11 items-center" href={site.contact.instagram} rel="me noopener" target="_blank">Instagram</a>
+          <a class="link inline-flex min-h-11 items-center" href="/privacy">Privacy</a>
+          <a class="link inline-flex min-h-11 items-center" href="/terms">Terms</a>
         </nav>
       </div>
     </footer>

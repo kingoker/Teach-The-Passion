@@ -105,7 +105,7 @@ const jsonLd = [
   <header class="absolute inset-x-0 top-0 z-30 flex items-center justify-between px-5 py-5 text-wine sm:px-10 sm:py-7">
     <a href="/" aria-label="Teach the Passion, home"><Logo class="h-11 w-auto sm:h-14" /></a>
     <nav aria-label="Sections" class="hidden items-center gap-8 text-[0.95rem] text-char lg:flex">
-      {nav.map((n) => <a href={`#${n.id}`} class="link-soft">{n.label}</a>)}
+      {nav.map((n) => <a href={`#${n.id}`} class="link-soft inline-flex min-h-11 items-center">{n.label}</a>)}
     </nav>
     <a href="#apply" class="btn btn-line min-h-11 text-char">Apply</a>
   </header>
@@ -124,7 +124,7 @@ const jsonLd = [
           <span class="hero-fade mt-8 block max-w-md text-[1.35rem] leading-snug font-light text-char sm:text-2xl">Heels pole instructor training in Amsterdam, for dancers who are ready to teach.</span>
         </h1>
         <div class="hero-fade mt-10 flex flex-wrap items-center gap-x-10 gap-y-6">
-          <a href="#apply" class="btn btn-wine btn-lg">Apply now <span class="arrow" aria-hidden="true">→</span></a>
+          <a href="#apply" class="btn btn-wine btn-lg">Apply for the course <span class="arrow" aria-hidden="true">→</span></a>
         </div>
       </div>
 
@@ -171,10 +171,9 @@ const jsonLd = [
             <li class={`shrink-0 snap-start ${g.wide ? 'w-[78vw] sm:w-[52vw] lg:w-[38vw]' : 'w-[58vw] sm:w-[34vw] lg:w-[22vw]'}`}>
               <figure>
                 <div class={`overflow-hidden ${g.wide ? 'aspect-[4/3]' : 'aspect-[3/4]'}`}>
-                  <Picture src={g.src} alt={g.alt} widths={[400, 700, 1000]} sizes="(min-width: 1024px) 38vw, 78vw" formats={['avif', 'webp']} class="reel-img h-full w-full object-cover" />
+                  <Picture src={g.src} alt={g.alt} widths={[400, 700, 1000]} sizes="(min-width: 1024px) 38vw, 78vw" formats={['avif', 'webp']} class="reel-img h-full w-full object-cover transition-transform duration-[1.2s] ease-[var(--ease-silk)] hover:scale-[1.02]" />
                 </div>
-                <figcaption class="label mt-3 text-blush/60">{g.label}</figcaption>
-              </figure>
+                              </figure>
             </li>
           ))}
         </ul>
@@ -185,15 +184,15 @@ const jsonLd = [
     <section id="course" class="px-5 py-28 sm:px-10 lg:py-40" aria-labelledby="course-title">
       <div class="mx-auto max-w-7xl">
         <p class="label text-wine">The course</p>
-        <h2 id="course-title" class="display reveal mt-6 text-[clamp(3.25rem,8vw,8rem)]">From dancer to instructor</h2>
-        <ul class="mt-14 grid gap-4 sm:grid-cols-2 sm:gap-6 lg:mt-20">
-          {facts.map((f, i) => (
-            <li class={`card group relative overflow-hidden bg-ink ${i % 3 === 0 ? 'aspect-[4/5] sm:aspect-[4/3]' : 'aspect-[4/5] sm:aspect-[4/3]'}`}>
-              <Picture src={f.src} alt="" widths={[500, 800, 1200]} sizes="(min-width: 640px) 46vw, 92vw" formats={['avif', 'webp']} class="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.6s] ease-[var(--ease-silk)] group-hover:scale-105" />
+        <h2 id="course-title" class="display mt-6 text-[clamp(3.25rem,8vw,8rem)]">From dancer to instructor</h2>
+        <ul class="mt-14 grid grid-cols-2 gap-3 sm:gap-6 lg:mt-20 lg:grid-cols-4">
+          {facts.map((f) => (
+            <li class="card group relative aspect-[3/4] overflow-hidden bg-ink">
+              <Picture src={f.src} alt="" widths={[500, 800, 1200]} sizes="(min-width: 1024px) 23vw, 46vw" formats={['avif', 'webp']} class="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.2s] ease-[var(--ease-silk)] group-hover:scale-[1.03]" />
               <div class="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/20 to-transparent"></div>
-              <div class="absolute inset-x-0 bottom-0 p-6 text-white sm:p-8">
-                <p class="display text-[clamp(2.75rem,5vw,4.5rem)]">{f.k}</p>
-                <p class="mt-2 text-lg text-white/85">{f.v}</p>
+              <div class="absolute inset-x-0 bottom-0 p-4 text-white sm:p-6">
+                <p class="display text-[1.3rem] sm:text-[clamp(1.9rem,3.2vw,3.25rem)]">{f.k}</p>
+                <p class="mt-1 text-[0.95rem] text-white/85 sm:text-base">{f.v}</p>
               </div>
             </li>
           ))}
@@ -205,7 +204,7 @@ const jsonLd = [
     <section id="dates" class="bg-ink px-5 py-28 text-blush sm:px-10 lg:py-40" aria-labelledby="dates-title">
       <div class="mx-auto max-w-7xl">
         <p class="label text-rose">Next group · {intake.city}</p>
-        <h2 id="dates-title" class="display reveal mt-6 text-[clamp(3.75rem,11vw,11rem)] text-rose">{intakeDates}</h2>
+        <h2 id="dates-title" class="display mt-6 text-[clamp(3.75rem,11vw,11rem)] text-rose">{intakeDates}</h2>
         <div class="mt-16 grid gap-12 border-t border-rose/25 pt-10 md:grid-cols-3 md:gap-10">
           {pricing.earlyBird.enabled ? (
             <div>
@@ -246,7 +245,7 @@ const jsonLd = [
                 {workshops.map((w) => (
                   <li class="flex flex-wrap items-center justify-between gap-4 border-t border-white/25 pt-3">
                     <span class="text-lg">{w.data.city} · {formatDate(w.data.date)}{w.data.price && <span class="text-white/70"> · {euro(w.data.price)}</span>}</span>
-                    <a href="#apply" class="btn btn-rose" data-pick="workshop" data-workshop={`${w.data.title}, ${w.data.city}, ${formatDate(w.data.date)}`}>Book</a>
+                    <a href="#apply" class="btn btn-rose" data-pick="workshop" data-workshop={`${w.data.title}, ${w.data.city}, ${formatDate(w.data.date)}`}>Book a spot</a>
                   </li>
                 ))}
               </ul>
@@ -261,7 +260,7 @@ const jsonLd = [
           <div class="absolute inset-x-0 bottom-0 p-6 text-white sm:p-10">
             <p class="label text-white/75">For studios</p>
             <p class="display mt-4 text-[clamp(3rem,6vw,5.5rem)]">Host the course</p>
-            <a href="#apply" class="btn btn-glass mt-6" data-pick="studio">Invite me <span class="arrow" aria-hidden="true">→</span></a>
+            <a href="#apply" class="btn btn-line mt-6 text-white" data-pick="studio">Invite me to your studio <span class="arrow" aria-hidden="true">→</span></a>
           </div>
         </div>
       </div>
@@ -275,7 +274,7 @@ const jsonLd = [
         </div>
         <div class="flex flex-col justify-center px-5 py-20 sm:px-10 lg:px-16 xl:px-24">
           <p class="label text-wine">About me</p>
-          <h2 id="about-title" class="display reveal mt-6 text-[clamp(3.25rem,7vw,7rem)]">Hi, I’m Anastasia</h2>
+          <h2 id="about-title" class="display mt-6 text-[clamp(3.25rem,7vw,7rem)]">Hi, I’m Anastasia</h2>
           <p class="mt-8 max-w-md text-[clamp(1.3rem,1.8vw,1.6rem)] leading-snug font-light">Heels pole dancer, choreographer and instructor in Amsterdam.</p>
           <dl class="mt-14 grid grid-cols-3 gap-4 border-t border-wine/25 pt-8">
             {[['10+', 'years teaching'], ['200+', 'students'], ['2012', 'on the pole since']].map(([n, l]) => (
@@ -296,7 +295,7 @@ const jsonLd = [
       <section id="reviews" class="py-28 lg:py-40" aria-labelledby="reviews-title">
         <div class="mx-auto max-w-7xl px-5 sm:px-10">
           <p class="label text-wine">Reviews</p>
-          <h2 id="reviews-title" class="display reveal mt-6 text-[clamp(3.25rem,8vw,8rem)]">In their words</h2>
+          <h2 id="reviews-title" class="display mt-6 text-[clamp(3.25rem,8vw,8rem)]">In their words</h2>
         </div>
         <ul class="mx-auto mt-14 flex max-w-7xl snap-x snap-mandatory scroll-px-5 gap-5 overflow-x-auto px-5 pb-4 sm:scroll-px-10 sm:px-10 lg:mt-20 lg:grid lg:grid-cols-4 lg:gap-8 lg:overflow-visible" style="scrollbar-width:none">
           {reviewCards.map((r, i) => (
@@ -327,23 +326,21 @@ const jsonLd = [
 
     <!-- 8. Questions (from the original site), grouped -->
     <section id="faq" class="px-5 py-28 sm:px-10 lg:py-40" aria-labelledby="faq-title">
-      <div class="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[1fr_1.6fr] lg:gap-24">
-        <div class="lg:sticky lg:top-16 lg:self-start">
-          <p class="label text-wine">Questions</p>
-          <h2 id="faq-title" class="display reveal mt-6 text-[clamp(3.25rem,7vw,7rem)]">Before you apply</h2>
-        </div>
-        <div class="space-y-14">
+      <div class="mx-auto max-w-7xl">
+        <p class="label text-wine">Questions</p>
+        <h2 id="faq-title" class="display mt-6 max-w-4xl text-[clamp(3.25rem,7vw,7rem)]">Questions before you apply</h2>
+        <div class="mt-14 gap-16 lg:mt-20 lg:columns-2">
           {faqGroups.map((g) => (
-            <div>
+            <div class="mb-12 break-inside-avoid">
               <h3 class="label text-muted">{g.group}</h3>
-              <div class="mt-4 border-b border-dust/50">
+              <div class="mt-3 border-b border-dust/50">
                 {g.items.map((f) => (
                   <details class="faq border-t border-dust/50">
-                    <summary class="flex items-start justify-between gap-6 py-5 text-xl leading-snug">
+                    <summary class="flex min-h-11 items-start justify-between gap-6 py-4 text-lg leading-snug">
                       {f.q}
                       <span class="plus text-2xl leading-none font-extralight text-wine" aria-hidden="true">+</span>
                     </summary>
-                    <p class="-mt-1 max-w-xl pb-6 text-muted">{f.a}</p>
+                    <p class="-mt-1 max-w-xl pb-5 text-muted">{f.a}</p>
                   </details>
                 ))}
               </div>
@@ -358,7 +355,7 @@ const jsonLd = [
       <div class="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[1fr_1.4fr] lg:gap-24">
         <div>
           <p class="label text-wine">Apply</p>
-          <h2 id="apply-title" class="display reveal mt-6 text-[clamp(3.25rem,7vw,7rem)]">Tell me about your dancing</h2>
+          <h2 id="apply-title" class="display mt-6 text-[clamp(3.25rem,7vw,7rem)]">Tell me about your dancing</h2>
           <p class="mt-8 max-w-sm text-lg text-muted">Two minutes. I reply personally.</p>
         </div>
         <ApplyForm />
@@ -371,7 +368,7 @@ const jsonLd = [
     </div>
   </main>
 
-  <a href="#apply" class="btn btn-wine fixed right-4 bottom-4 z-40 shadow-xl shadow-ink/20 sm:right-8 sm:bottom-8" data-float aria-hidden="true" tabindex="-1">Apply now</a>
+  <a href="#apply" class="btn btn-wine fixed right-4 bottom-4 z-40 shadow-xl shadow-ink/20 sm:right-8 sm:bottom-8" data-float aria-hidden="true" tabindex="-1">Apply for the course</a>
 </Base>
 
 <style is:global>
@@ -405,6 +402,9 @@ const jsonLd = [
   .reel-track::-webkit-scrollbar { display: none; }
   @media (min-width: 1024px) {
     .reel-track { transform: translateX(var(--x, 0px)); will-change: transform; }
+    /* Reduced motion: no pinning, a row you can scroll sideways */
+    .reel.is-static .reel-stage { position: static; height: auto; padding: 6rem 0; }
+    .reel.is-static .reel-track { transform: none; overflow-x: auto; }
   }
 
   .closing { margin-bottom: -0.12em; }
@@ -427,11 +427,13 @@ const jsonLd = [
   const reel = document.querySelector<HTMLElement>('[data-reel]');
   const track = reel?.querySelector<HTMLElement>('[data-track]');
   if (reel && track) {
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) reel.classList.add('is-static');
     const desktop = matchMedia('(min-width: 1024px)');
     let distance = 0;
     const size = () => {
-      distance = desktop.matches ? Math.max(0, track.scrollWidth - innerWidth) : 0;
-      reel.style.height = desktop.matches ? `${innerHeight + distance}px` : '';
+      distance = desktop.matches && !reduce ? Math.max(0, track.scrollWidth - innerWidth) : 0;
+      reel.style.height = distance ? `${innerHeight + distance}px` : '';
       if (!desktop.matches) track.style.removeProperty('--x');
       move();
     };
