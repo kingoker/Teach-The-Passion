@@ -53,14 +53,14 @@ const ogUrl = new URL(og.src, Astro.site);
       Skip to content
     </a>
     <slot />
-    <footer class="border-t border-dust/40 px-5 py-10 text-sm text-muted sm:px-8">
-      <div class="mx-auto flex max-w-6xl flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <footer class="border-t border-dust/40 px-5 py-10 text-sm text-muted sm:px-10">
+      <div class="mx-auto flex max-w-7xl flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <p>© {new Date().getFullYear()} Teach the Passion · {site.contact.city}</p>
         <nav aria-label="Footer" class="-my-3 flex flex-wrap gap-x-6">
-          <a class="link inline-flex min-h-11 items-center" href={`mailto:${site.contact.email}`}>{site.contact.email}</a>
-          <a class="link inline-flex min-h-11 items-center" href={site.contact.instagram} rel="me noopener" target="_blank">Instagram</a>
-          <a class="link inline-flex min-h-11 items-center" href="/privacy">Privacy</a>
-          <a class="link inline-flex min-h-11 items-center" href="/terms">Terms</a>
+          <a class="inline-flex min-h-11 items-center" href={`mailto:${site.contact.email}`}><span class="link">{site.contact.email}</span></a>
+          <a class="inline-flex min-h-11 items-center" href={site.contact.instagram} rel="me noopener" target="_blank"><span class="link">Instagram</span></a>
+          <a class="inline-flex min-h-11 items-center" href="/privacy"><span class="link">Privacy</span></a>
+          <a class="inline-flex min-h-11 items-center" href="/terms"><span class="link">Terms</span></a>
         </nav>
       </div>
     </footer>

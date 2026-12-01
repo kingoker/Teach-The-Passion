@@ -107,16 +107,15 @@ collections:
             fields:
               - { name: image, label: Photo, widget: image }
               - { name: alt, label: What is in the photo, widget: string }
-              - { name: label, label: Small caption, widget: string }
+              - { name: label, label: "Caption (shown when the photo is opened)", widget: string }
           - name: course
-            label: Course cards (4)
-            label_singular: Card
+            label: Course facts (4, text only)
+            label_singular: Fact
             widget: list
             min: 4
             max: 4
             summary: "{{title}}"
             fields:
-              - { name: image, label: Photo, widget: image }
               - { name: title, label: Big word, widget: string }
               - { name: text, label: Short line, widget: string }
           - { name: workshops, label: Workshops card photo, widget: image }
@@ -160,5 +159,6 @@ collections:
       - { name: city, label: City, widget: string, required: false }
       - { name: quote, label: Short quote shown on the site (one or two sentences), widget: text }
       - { name: image, label: Screenshot of the full message (optional), widget: image, required: false }
+      - { name: featured, label: "Big quote at the top of Reviews (one review only)", widget: boolean, default: false, required: false }
       - { name: order, label: Order (smaller shows first), widget: number, value_type: int, default: 0 }
       - { name: published, label: Show on the site, widget: boolean, default: true }

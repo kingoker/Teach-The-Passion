@@ -1,63 +1,52 @@
 {
   "hero": {
-    "image": "/src/assets/photos/anastasia-studio-heels.jpg",
-    "alt": "Anastasia in heels at the pole in a bright studio, arching back",
+    "image": "/src/assets/photos/anastasia-hero-pole-reach-studio-warm.webp",
+    "alt": "Anastasia in nude platform heels at the pole in a warm studio, one arm reaching up",
     "caption": "Anastasia"
   },
-  "reelTitle": "Inside the course",
+  "reelTitle": "Stage and studio",
   "reel": [
     {
-      "image": "/src/assets/photos/anastasia-festival-bw.jpg",
-      "alt": "Anastasia at the pole at an outdoor festival, black and white",
+      "image": "/src/assets/photos/anastasia-festival-pole-portrait-blue-sky.webp",
+      "alt": "Anastasia smiling at the pole at an outdoor festival, blue sky behind her",
       "label": "Festival"
     },
     {
-      "image": "/src/assets/photos/anastasia-stage.jpg",
-      "alt": "Anastasia kneeling by the pole on a dark stage",
-      "label": "Stage"
+      "image": "/src/assets/photos/anastasia-stage-pole-duo-boots-bw.webp",
+      "alt": "Two dancers in pole boots on a dark stage, black and white",
+      "label": "PDFA Shownight 2026"
     },
     {
-      "image": "/src/assets/photos/temp-heels.jpg",
-      "alt": "Pole heels on the studio floor",
-      "label": "Heels"
-    },
-    {
-      "image": "/src/assets/photos/anastasia-studio-bw.jpg",
-      "alt": "Anastasia in the studio, black and white",
+      "image": "/src/assets/photos/anastasia-studio-pole-backbend-nude-heels.webp",
+      "alt": "Anastasia in a backbend on the pole in heels, warm studio light",
       "label": "Studio"
     },
     {
-      "image": "/src/assets/photos/anastasia-red-boots.jpg",
-      "alt": "Anastasia upside down on a pole in red boots",
-      "label": "Red boots"
+      "image": "/src/assets/photos/anastasia-festival-pole-inverted-red-boots.webp",
+      "alt": "Anastasia upside down on a festival pole in red boots, a crowd watching",
+      "label": "Festival, red boots"
+    },
+    {
+      "image": "/src/assets/photos/anastasia-festival-pole-spin-hair-bw.webp",
+      "alt": "Anastasia spinning on the pole, hair in motion, black and white",
+      "label": "Festival"
+    },
+    {
+      "image": "/src/assets/photos/anastasia-stage-pole-sit-boots-bw.webp",
+      "alt": "Anastasia in a pole sit in boots on a dark stage, black and white",
+      "label": "PDFA Shownight 2026"
     }
   ],
   "course": [
-    {
-      "image": "/src/assets/photos/anastasia-red-boots.jpg",
-      "title": "8 sessions",
-      "text": "16 hours, mostly practice"
-    },
-    {
-      "image": "/src/assets/photos/anastasia-stage.jpg",
-      "title": "Real classes",
-      "text": "You lead, I give feedback"
-    },
-    {
-      "image": "/src/assets/photos/anastasia-studio-bw.jpg",
-      "title": "Max 8",
-      "text": "Dancers per group"
-    },
-    {
-      "image": "/src/assets/photos/anastasia-festival-bw.jpg",
-      "title": "Certificate",
-      "text": "After the final assessment"
-    }
+    { "title": "8 sessions", "text": "16 hours in the studio, mostly practice" },
+    { "title": "Real classes", "text": "You lead a class, I give you feedback" },
+    { "title": "Max 8", "text": "Dancers per group, so everyone gets attention" },
+    { "title": "Certificate", "text": "After the final assessment" }
   ],
-  "workshops": "/src/assets/photos/temp-heels.jpg",
-  "studios": "/src/assets/photos/temp-studio.jpg",
+  "workshops": "/src/assets/photos/anastasia-festival-pole-spin-hair-bw.webp",
+  "studios": "/src/assets/photos/anastasia-stage-pole-sit-boots-bw.webp",
   "about": {
-    "image": "/src/assets/photos/anastasia-festival-bw.jpg",
-    "alt": "Anastasia at the pole, black and white"
+    "image": "/src/assets/photos/anastasia-about-portrait-pole-studio-warm.webp",
+    "alt": "Anastasia by the pole in a lace top, warm studio light"
   }
 }

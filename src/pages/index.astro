@@ -15,17 +15,27 @@ const reviewCards = await Promise.all(
   reviews.map(async (r) => {
     const image = r.data.image ? photo(r.data.image) : undefined;
     const full = image ? (await getImage({ src: image, width: Math.min(image.width, 900), format: 'webp' })).src : undefined;
-    return { name: r.data.name, quote: r.data.quote, image, full };
+    return { name: r.data.name, quote: r.data.quote, featured: r.data.featured, image, full };
   }),
 );
+const featuredReview = reviewCards.find((r) => r.featured);
+const reviewList = reviewCards.filter((r) => r !== featuredReview);
 
 // All photos and their words come from src/data/photos.json (editable in the admin under "Photos")
 const hero = photo(photos.hero.image);
-const gallery = photos.reel.map((r) => {
-  const src = photo(r.image);
-  return { ...r, src, wide: src.width > src.height };
-});
-const facts = photos.course.map((c) => ({ k: c.title, v: c.text, src: photo(c.image) }));
+// Gallery: each photo also gets a large AVIF + WebP for the viewer that opens on tap
+const gallery = await Promise.all(
+  photos.reel.map(async (r) => {
+    const src = photo(r.image);
+    const width = Math.min(src.width, 1600);
+    const [avif, webp] = await Promise.all([
+      getImage({ src, width, format: 'avif' }),
+      getImage({ src, width, format: 'webp' }),
+    ]);
+    return { ...r, src, wide: src.width > src.height, avif: avif.src, webp: webp.src, w: width, h: Math.round((src.height / src.width) * width) };
+  }),
+);
+const facts = photos.course.map((c) => ({ k: c.title, v: c.text }));
 const workshopsPhoto = photo(photos.workshops);
 const studioPhoto = photo(photos.studios);
 const aboutPhoto = photo(photos.about.image);
@@ -138,19 +148,20 @@ const jsonLd = [
     <div class="mt-auto space-y-4">
       <a href="#apply" class="btn btn-wine btn-lg w-full" data-menu-link>Apply for the course <span class="arrow" aria-hidden="true">→</span></a>
       <p class="flex flex-wrap justify-between gap-x-6 text-muted">
-        <a class="link inline-flex min-h-11 items-center" href={`mailto:${contact.email}`}>{contact.email}</a>
-        <a class="link inline-flex min-h-11 items-center" href={contact.instagram} target="_blank" rel="noopener">Instagram</a>
+        <a class="inline-flex min-h-11 items-center" href={`mailto:${contact.email}`}><span class="link">{contact.email}</span></a>
+        <a class="inline-flex min-h-11 items-center" href={contact.instagram} target="_blank" rel="noopener"><span class="link">Instagram</span></a>
       </p>
     </div>
   </div>
 
   <main id="main">
     <!-- 1. Hero: the name set huge beside a tall arched portrait -->
-    <section class="relative flex flex-col overflow-hidden px-5 pt-24 pb-16 sm:px-10 lg:grid lg:min-h-svh lg:grid-cols-[1.15fr_1fr] lg:items-center lg:gap-12 lg:pt-32 lg:pb-20 xl:gap-20" data-hero>
+    <section class="relative mx-auto flex max-w-[90rem] flex-col overflow-hidden px-5 pt-24 pb-16 sm:px-10 lg:grid lg:min-h-svh lg:grid-cols-[1.15fr_1fr] lg:items-center lg:gap-12 lg:pt-32 lg:pb-20 xl:gap-20" data-hero>
       <div class="relative order-2 mt-24 lg:order-1 lg:mt-0">
         <p class="label hero-fade text-wine">Instructor training · {intake.city}</p>
         <h1>
-          <span class="wordmark display mt-5 block text-[clamp(4.25rem,20vw,7rem)] leading-[0.84] text-wine lg:text-[clamp(5.5rem,9.4vw,11.5rem)]" aria-label="Teach the Passion">
+          <span class="wordmark display mt-5 block text-[clamp(4.25rem,20vw,7rem)] leading-[0.84] text-wine lg:text-[clamp(5.5rem,9.4vw,11.5rem)]">
+            <span class="sr-only">Teach the Passion</span>
             {['Teach', 'the', 'Passion'].map((w, i) => (
               <span class="word block" style={`--i:${i}`} aria-hidden="true">{i === 1 ? <em class="not-italic pl-[0.9em]">{w}</em> : w}</span>
             ))}
@@ -165,7 +176,7 @@ const jsonLd = [
       <!-- A photo print and a note, held together by a paper clip -->
       <div class="pinboard relative order-1 mx-auto mt-4 w-full max-w-[19rem] sm:max-w-[26rem] lg:order-2 lg:mt-0 lg:max-w-[30rem] xl:max-w-[33rem]">
         <figure class="print relative bg-white p-3 pb-14 shadow-[0_30px_60px_-24px_rgb(28_18_20/0.55)] sm:p-4 sm:pb-16">
-          <div class="aspect-[4/5] overflow-hidden bg-ink">
+          <div class="aspect-[3/4] overflow-hidden bg-ink">
             <Picture
               src={hero}
               alt={photos.hero.alt}
@@ -174,7 +185,7 @@ const jsonLd = [
               formats={['avif', 'webp']}
               loading="eager"
               fetchpriority="high"
-              class="h-full w-full object-cover object-[50%_28%]"
+              class="h-full w-full object-cover object-[50%_18%]"
             />
           </div>
           <figcaption class="absolute inset-x-5 bottom-4 text-right font-display text-xl font-thin tracking-wide text-char uppercase sm:bottom-5 sm:text-2xl">{photos.hero.caption}</figcaption>
@@ -196,41 +207,80 @@ const jsonLd = [
         </svg>
       </div>
     </section>
-    <!-- 2. Photo reel: on desktop it slides sideways as you scroll down, on phones you swipe it -->
-    <section class="reel relative bg-ink text-blush" aria-label="Photos" data-reel>
+    <!-- 2. Photo reel: on desktop it slides sideways as you scroll down, on phones you swipe it. Tap a photo to open it large. -->
+    <section class="reel relative bg-ink text-blush" aria-labelledby="reel-title" data-reel>
       <div class="reel-stage flex flex-col justify-center overflow-hidden py-16 lg:sticky lg:top-0 lg:h-svh lg:py-0">
-        <p class="display px-5 text-[clamp(3rem,9vw,8rem)] text-rose sm:px-10">{photos.reelTitle}</p>
+        <div class="flex flex-wrap items-end justify-between gap-x-10 gap-y-3 px-5 sm:px-10">
+          <h2 id="reel-title" class="display text-[clamp(3rem,9vw,8rem)] text-rose">{photos.reelTitle}</h2>
+          <p class="pb-2 text-[0.95rem] text-blush/70">Tap a photo to see it large</p>
+        </div>
         <ul class="reel-track mt-10 flex snap-x snap-mandatory scroll-px-5 sm:scroll-px-10 items-end gap-4 overflow-x-auto px-5 pb-4 sm:gap-6 sm:px-10 lg:mt-12 lg:overflow-visible lg:pb-0" data-track>
-          {gallery.map((g) => (
+          {gallery.map((g, i) => (
             <li class={`shrink-0 snap-start ${g.wide ? 'w-[78vw] sm:w-[52vw] lg:w-[38vw]' : 'w-[58vw] sm:w-[34vw] lg:w-[22vw]'}`}>
-              <figure>
-                <div class={`overflow-hidden ${g.wide ? 'aspect-[4/3]' : 'aspect-[3/4]'}`}>
-                  <Picture src={g.src} alt={g.alt} widths={[400, 700, 1000]} sizes="(min-width: 1024px) 38vw, 78vw" formats={['avif', 'webp']} class="reel-img h-full w-full object-cover transition-transform duration-[1.2s] ease-[var(--ease-silk)] hover:scale-[1.02]" />
-                </div>
-                              </figure>
+              <button
+                type="button"
+                class={`shot group relative block w-full overflow-hidden ${g.wide ? 'aspect-[4/3]' : 'aspect-[2/3]'}`}
+                data-shot={i}
+                data-avif={g.avif}
+                data-webp={g.webp}
+                data-w={g.w}
+                data-h={g.h}
+                data-alt={g.alt}
+                data-label={g.label}
+                aria-haspopup="dialog"
+                aria-label={`Open photo ${i + 1} of ${gallery.length}: ${g.alt}`}
+              >
+                <Picture src={g.src} alt="" widths={[400, 700, 1000]} sizes="(min-width: 1024px) 22vw, 58vw" formats={['avif', 'webp']} class="h-full w-full object-cover transition-transform duration-700 ease-[var(--ease-silk)] group-hover:scale-[1.03]" />
+                <span class="shot-icon" aria-hidden="true">
+                  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 3h5v5M8 17H3v-5M17 3l-6 6M3 17l6-6" /></svg>
+                </span>
+              </button>
             </li>
           ))}
         </ul>
       </div>
     </section>
 
-    <!-- 3. The course: four photo cards, one big word each -->
+    <!-- Photo viewer -->
+    <dialog class="viewer m-0 h-full max-h-none w-full max-w-none bg-ink/95 p-0 text-blush backdrop:bg-ink/80" aria-label="Photo" data-viewer>
+      <div class="flex h-full flex-col">
+        <div class="flex items-center justify-between gap-4 px-5 py-4 sm:px-8">
+          <p class="text-[0.95rem]"><span class="tabular-nums" data-v-count></span><span class="ml-4 text-blush/70" data-v-label></span></p>
+          <button type="button" class="viewer-btn" data-v-close aria-label="Close photo">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" /></svg>
+          </button>
+        </div>
+        <div class="relative flex min-h-0 flex-1 items-center justify-center px-2 pb-6 sm:px-20" data-v-stage>
+          <picture class="contents">
+            <source type="image/avif" data-v-avif />
+            <img alt="" class="viewer-img max-h-full max-w-full object-contain" data-v-img />
+          </picture>
+          <button type="button" class="viewer-btn viewer-nav left-3 sm:left-6" data-v-prev aria-label="Previous photo">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12.5 4l-6 6 6 6" /></svg>
+          </button>
+          <button type="button" class="viewer-btn viewer-nav right-3 sm:right-6" data-v-next aria-label="Next photo">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M7.5 4l6 6-6 6" /></svg>
+          </button>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- 3. The course: no photos here, just the four facts set large, so it reads as information, not another gallery -->
     <section id="course" class="px-5 py-28 sm:px-10 lg:py-40" aria-labelledby="course-title">
-      <div class="mx-auto max-w-7xl">
-        <p class="label text-wine">The course</p>
-        <h2 id="course-title" class="display mt-6 text-[clamp(3.25rem,8vw,8rem)]">From dancer to instructor</h2>
-        <ul class="mt-14 grid grid-cols-2 gap-3 sm:gap-6 lg:mt-20 lg:grid-cols-4">
+      <div class="mx-auto grid max-w-7xl gap-14 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20">
+        <div class="lg:sticky lg:top-32 lg:self-start">
+          <p class="label text-wine">The course</p>
+          <h2 id="course-title" class="display mt-6 text-[clamp(3.25rem,7vw,7rem)]">From dancer to instructor</h2>
+          <p class="mt-8 max-w-md text-[clamp(1.2rem,1.6vw,1.45rem)] leading-snug font-light">An in-person intensive in a small group. You learn to build and lead a class, then you teach a real one with me beside you.</p>
+        </div>
+        <dl class="rows">
           {facts.map((f) => (
-            <li class="card group relative aspect-[3/4] overflow-hidden bg-ink">
-              <Picture src={f.src} alt="" widths={[500, 800, 1200]} sizes="(min-width: 1024px) 23vw, 46vw" formats={['avif', 'webp']} class="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.2s] ease-[var(--ease-silk)] group-hover:scale-[1.03]" />
-              <div class="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/20 to-transparent"></div>
-              <div class="absolute inset-x-0 bottom-0 p-4 text-white sm:p-6">
-                <p class="display text-[1.3rem] sm:text-[clamp(1.9rem,3.2vw,3.25rem)]">{f.k}</p>
-                <p class="mt-1 text-[0.95rem] text-white/85 sm:text-base">{f.v}</p>
-              </div>
-            </li>
+            <div class="grid gap-2 py-7 sm:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] sm:items-center sm:gap-8 lg:py-9">
+              <dt class="display text-[clamp(2.5rem,4vw,3.75rem)] text-wine">{f.k}</dt>
+              <dd class="text-lg text-muted">{f.v}</dd>
+            </div>
           ))}
-        </ul>
+        </dl>
       </div>
     </section>
 
@@ -269,10 +319,10 @@ const jsonLd = [
     <section id="workshops" class="px-5 py-28 sm:px-10 lg:py-40" aria-labelledby="workshops-title">
       <div class="mx-auto grid max-w-7xl gap-10 lg:grid-cols-2 lg:gap-6">
         <div class="relative min-h-[28rem] overflow-hidden bg-ink lg:min-h-[36rem]">
-          <Picture src={workshopsPhoto} alt="" widths={[600, 900, 1300]} sizes="(min-width: 1024px) 46vw, 92vw" formats={['avif', 'webp']} class="absolute inset-0 h-full w-full object-cover object-[60%_50%] brightness-125" />
-          <div class="absolute inset-0 bg-gradient-to-t from-ink/80 via-transparent via-55% to-transparent"></div>
+          <Picture src={workshopsPhoto} alt="" widths={[600, 900, 1300]} sizes="(min-width: 1024px) 46vw, 92vw" formats={['avif', 'webp']} class="absolute inset-0 h-full w-full object-cover object-[50%_30%]" />
+          <div class="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/50 via-50% to-ink/5"></div>
           <div class="absolute inset-x-0 bottom-0 p-6 text-white sm:p-10">
-            <p class="label text-rose">Workshops · 2 hours</p>
+            <p class="label text-white/80">Workshops · 2 hours</p>
             <h2 id="workshops-title" class="display mt-4 text-[clamp(3rem,6vw,5.5rem)]">Teaching Basics</h2>
             {workshops.length > 0 ? (
               <ul class="mt-6 space-y-3">
@@ -289,7 +339,7 @@ const jsonLd = [
           </div>
         </div>
         <div class="relative min-h-[28rem] overflow-hidden bg-ink lg:min-h-[36rem]">
-          <Picture src={studioPhoto} alt="" widths={[600, 900, 1300]} sizes="(min-width: 1024px) 46vw, 92vw" formats={['avif', 'webp']} class="absolute inset-0 h-full w-full object-cover" />
+          <Picture src={studioPhoto} alt="" widths={[600, 900, 1300]} sizes="(min-width: 1024px) 46vw, 92vw" formats={['avif', 'webp']} class="absolute inset-0 h-full w-full object-cover object-[50%_35%]" />
           <div class="absolute inset-0 bg-gradient-to-t from-wine/90 via-wine/30 to-transparent"></div>
           <div class="absolute inset-x-0 bottom-0 p-6 text-white sm:p-10">
             <p class="label text-white/75">For studios</p>
@@ -302,9 +352,10 @@ const jsonLd = [
 
     <!-- 6. About -->
     <section id="about" class="bg-blush" aria-labelledby="about-title">
-      <div class="grid lg:grid-cols-2">
-        <div class="relative aspect-[4/5] overflow-hidden lg:aspect-auto lg:min-h-[48rem]">
-          <Picture src={aboutPhoto} alt={photos.about.alt} widths={[600, 900, 1300]} sizes="(min-width: 1024px) 50vw, 100vw" formats={['avif', 'webp']} class="absolute inset-0 h-full w-full object-cover object-[50%_25%]" />
+      <div class="grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-center">
+        <!-- Portrait keeps a portrait shape at every width, so her face never drops to the bottom edge -->
+        <div class="relative aspect-[4/5] overflow-hidden lg:max-h-[56rem]">
+          <Picture src={aboutPhoto} alt={photos.about.alt} widths={[600, 900, 1300]} sizes="(min-width: 1024px) 46vw, 100vw" formats={['avif', 'webp']} class="absolute inset-0 h-full w-full object-cover object-[55%_42%]" />
         </div>
         <div class="flex flex-col justify-center px-5 py-20 sm:px-10 lg:px-16 xl:px-24">
           <p class="label text-wine">About me</p>
@@ -324,37 +375,50 @@ const jsonLd = [
       </div>
     </section>
 
-    <!-- 7. Reviews: the students' own messages, with a short quote from each -->
+    <!-- 7. Reviews: one long review as a big quote, then the students' own messages, each with a short quote -->
     {reviewCards.length > 0 && (
       <section id="reviews" class="py-28 lg:py-40" aria-labelledby="reviews-title">
         <div class="mx-auto max-w-7xl px-5 sm:px-10">
           <p class="label text-wine">Reviews</p>
           <h2 id="reviews-title" class="display mt-6 text-[clamp(3.25rem,8vw,8rem)]">In their words</h2>
+          {featuredReview && (
+            <figure class="mt-14 max-w-4xl lg:mt-20">
+              <blockquote class="text-[clamp(1.6rem,3vw,2.6rem)] leading-[1.25] font-light text-char">“{featuredReview.quote}”</blockquote>
+              <figcaption class="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3">
+                <span class="display text-4xl text-wine">{featuredReview.name}</span>
+                {featuredReview.image && (
+                  <button type="button" class="link text-base font-medium text-char" data-open="review-featured" aria-haspopup="dialog">Read {featuredReview.name}’s full message</button>
+                )}
+              </figcaption>
+            </figure>
+          )}
         </div>
-        <ul class="mx-auto mt-14 flex max-w-7xl snap-x snap-mandatory scroll-px-5 gap-5 overflow-x-auto px-5 pb-4 sm:scroll-px-10 sm:px-10 lg:mt-20 lg:grid lg:grid-cols-4 lg:gap-8 lg:overflow-visible" style="scrollbar-width:none">
-          {reviewCards.map((r, i) => (
+        <ul class="mx-auto mt-16 flex max-w-7xl snap-x snap-mandatory scroll-px-5 gap-5 overflow-x-auto px-5 pb-4 sm:scroll-px-10 sm:px-10 lg:mt-24 lg:grid lg:grid-cols-4 lg:gap-8 lg:overflow-visible" style="scrollbar-width:none">
+          {reviewList.map((r, i) => (
             <li class="w-[72vw] shrink-0 snap-start sm:w-[40vw] lg:w-auto">
-              <button type="button" class="phone group block w-full text-left" data-open={`review-${i}`} aria-label={`Read ${r.name}’s full message`}>
-                <span class="block aspect-[9/14] overflow-hidden rounded-[1.75rem] border-[6px] border-ink bg-ink shadow-[0_24px_50px_-28px_rgb(28_18_20/0.6)] transition-transform duration-700 ease-[var(--ease-silk)] group-hover:-translate-y-1.5">
-                  {r.image && <Picture src={r.image} alt="" widths={[300, 600]} sizes="(min-width: 1024px) 18vw, 72vw" formats={['avif', 'webp']} class="h-full w-full object-cover object-top" />}
-                </span>
-              </button>
+              {r.image ? (
+                <button type="button" class="phone group block w-full text-left" data-open={`review-${i}`} aria-haspopup="dialog" aria-label={`Read ${r.name}’s full message`}>
+                  <span class="block aspect-[9/14] overflow-hidden rounded-[1.75rem] border-[6px] border-ink bg-ink shadow-[0_24px_50px_-28px_rgb(28_18_20/0.6)] transition-transform duration-700 ease-[var(--ease-silk)] group-hover:-translate-y-1.5">
+                    <Picture src={r.image} alt="" widths={[300, 600]} sizes="(min-width: 1024px) 18vw, 72vw" formats={['avif', 'webp']} class="h-full w-full object-cover object-top" />
+                  </span>
+                </button>
+              ) : null}
               <blockquote class="mt-6 text-lg leading-snug font-light">“{r.quote}”</blockquote>
               <p class="display mt-3 text-3xl text-wine">{r.name}</p>
-              {r.image && (
-                <dialog id={`review-${i}`} class="review-dialog m-auto max-h-[92svh] w-[min(36rem,94vw)] overflow-hidden rounded-2xl bg-white p-0 backdrop:bg-ink/80">
-                  <div class="flex items-center justify-between border-b border-dust/40 px-5 py-3">
-                    <p class="font-medium">{r.name}</p>
-                    <button type="button" class="text-2xl leading-none text-wine" data-close aria-label="Close">×</button>
-                  </div>
-                  <div class="max-h-[calc(92svh-3.5rem)] overflow-y-auto">
-                    <img src={r.full} alt={`${r.name}’s message to Anastasia about the course`} width={r.image.width} height={r.image.height} loading="lazy" class="block h-auto w-full" />
-                  </div>
-                </dialog>
-              )}
             </li>
           ))}
         </ul>
+        {[...(featuredReview?.image ? [{ id: 'review-featured', r: featuredReview }] : []), ...reviewList.flatMap((r, i) => (r.image ? [{ id: `review-${i}`, r }] : []))].map(({ id, r }) => (
+          <dialog id={id} class="review-dialog m-auto max-h-[92svh] w-[min(36rem,94vw)] overflow-hidden rounded-2xl bg-white p-0 backdrop:bg-ink/80" aria-label={`${r.name}’s message`}>
+            <div class="flex items-center justify-between border-b border-dust/40 px-5 py-2">
+              <p class="font-medium">{r.name}</p>
+              <button type="button" class="grid size-11 place-items-center text-2xl leading-none text-wine" data-close aria-label="Close">×</button>
+            </div>
+            <div class="max-h-[calc(92svh-3.75rem)] overflow-y-auto">
+              <img src={r.full} alt={`${r.name}’s message to Anastasia about the course`} width={r.image!.width} height={r.image!.height} loading="lazy" decoding="async" class="block h-auto w-full" />
+            </div>
+          </dialog>
+        ))}
       </section>
     )}
 
@@ -387,7 +451,7 @@ const jsonLd = [
     <!-- 8. Apply -->
     <section id="apply" class="bg-blush px-5 py-28 sm:px-10 lg:py-44" aria-labelledby="apply-title">
       <div class="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[1fr_1.4fr] lg:gap-24">
-        <div>
+        <div class="lg:sticky lg:top-32 lg:self-start">
           <p class="label text-wine">Apply</p>
           <h2 id="apply-title" class="display mt-6 text-[clamp(3.25rem,7vw,7rem)]">Tell me about your dancing</h2>
           <p class="mt-8 max-w-sm text-lg text-muted">Two minutes. I reply personally.</p>
@@ -440,6 +504,36 @@ const jsonLd = [
     .reel.is-static .reel-track { transform: none; overflow-x: auto; }
   }
 
+  /* Gallery photos are buttons: a zoom cursor and a small corner icon say they open */
+  .shot { cursor: zoom-in; background: var(--color-char); }
+  .shot:focus-visible { outline-color: var(--color-rose); outline-offset: 4px; }
+  .shot-icon {
+    position: absolute; right: 0.75rem; bottom: 0.75rem; display: grid; place-items: center;
+    width: 2.5rem; height: 2.5rem; border-radius: 999px; color: #fff;
+    background: rgb(28 18 20 / 0.45); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    transition: background-color 0.3s, color 0.3s;
+  }
+  .shot-icon svg { width: 1.05rem; height: 1.05rem; }
+  .shot:hover .shot-icon, .shot:focus-visible .shot-icon { background: #fff; color: var(--color-ink); }
+
+  /* Photo viewer */
+  .viewer[open] { display: block; }
+  .viewer::backdrop { background: rgb(28 18 20 / 0.9); }
+  .viewer-btn {
+    display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 999px; color: #fff;
+    background: rgb(255 255 255 / 0.1); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.25); transition: background-color 0.25s, color 0.25s;
+  }
+  .viewer-btn:hover { background: #fff; color: var(--color-ink); }
+  .viewer-btn:focus-visible { outline-color: var(--color-rose); }
+  .viewer-btn svg { width: 1.2rem; height: 1.2rem; }
+  .viewer-nav { position: absolute; top: 50%; translate: 0 -50%; }
+  @media (hover: none) { .viewer-nav { display: none; } }
+  .viewer-img { touch-action: pan-y; user-select: none; -webkit-user-drag: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .viewer[open] .viewer-img { animation: viewer-in 0.5s var(--ease-silk) both; }
+    @keyframes viewer-in { from { opacity: 0; scale: 0.97; } }
+  }
+
   .closing { margin-bottom: -0.12em; }
 
   /* Header */
@@ -485,6 +579,48 @@ const jsonLd = [
     d.querySelector('[data-close]')?.addEventListener('click', () => d.close());
     d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
   });
+
+  // Photo viewer: tap a gallery photo, then arrows, swipe or keyboard to move between photos
+  const viewer = document.querySelector<HTMLDialogElement>('[data-viewer]');
+  const shots = [...document.querySelectorAll<HTMLButtonElement>('[data-shot]')];
+  if (viewer && shots.length) {
+    const img = viewer.querySelector<HTMLImageElement>('[data-v-img]')!;
+    const avif = viewer.querySelector<HTMLSourceElement>('[data-v-avif]')!;
+    const count = viewer.querySelector<HTMLElement>('[data-v-count]')!;
+    const label = viewer.querySelector<HTMLElement>('[data-v-label]')!;
+    let at = 0;
+    let opener: HTMLElement | null = null;
+    const show = (i: number) => {
+      at = (i + shots.length) % shots.length;
+      const d = shots[at].dataset;
+      avif.srcset = d.avif!;
+      img.src = d.webp!;
+      img.width = Number(d.w);
+      img.height = Number(d.h);
+      img.alt = d.alt ?? '';
+      count.textContent = `${at + 1} / ${shots.length}`;
+      label.textContent = d.label ?? '';
+      img.style.animation = 'none'; void img.offsetWidth; img.style.animation = '';
+    };
+    shots.forEach((b, i) => b.addEventListener('click', () => { opener = b; show(i); viewer.showModal(); }));
+    viewer.querySelector('[data-v-prev]')!.addEventListener('click', () => show(at - 1));
+    viewer.querySelector('[data-v-next]')!.addEventListener('click', () => show(at + 1));
+    viewer.querySelector('[data-v-close]')!.addEventListener('click', () => viewer.close());
+    viewer.addEventListener('click', (e) => { if (e.target === viewer || e.target === viewer.querySelector('[data-v-stage]')) viewer.close(); });
+    viewer.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') show(at - 1);
+      if (e.key === 'ArrowRight') show(at + 1);
+    });
+    viewer.addEventListener('close', () => { document.documentElement.style.overflow = ''; opener?.focus(); });
+    viewer.addEventListener('toggle', () => { if (viewer.open) document.documentElement.style.overflow = 'hidden'; });
+    let x0: number | null = null;
+    img.addEventListener('pointerdown', (e) => { x0 = e.clientX; });
+    img.addEventListener('pointerup', (e) => {
+      if (x0 === null) return;
+      const dx = e.clientX - x0; x0 = null;
+      if (Math.abs(dx) > 40) show(at + (dx < 0 ? 1 : -1));
+    });
+  }
 
   // Photo reel (desktop): the section is as tall as the strip is wide, the strip slides while the stage is pinned
   const reel = document.querySelector<HTMLElement>('[data-reel]');

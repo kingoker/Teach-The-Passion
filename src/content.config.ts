@@ -30,6 +30,8 @@ const reviews = defineCollection({
     quote: z.string(),
     /** Screenshot of the original message, path in src/assets/photos */
     image: z.string().optional(),
+    /** Shown as the big quote at the top of the Reviews block */
+    featured: z.boolean().default(false),
     published: z.boolean().default(false),
     order: z.number().default(0),
   }),
