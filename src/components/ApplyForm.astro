@@ -302,7 +302,10 @@ const later = pay?.other.filter((o) => !o.url) ?? [];
     submitLabel.dataset.label = submitLabel.textContent ?? '';
     submitLabel.textContent = 'Sending…';
     try {
-      const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { accept: 'application/json' } });
+      // Local dev has no /api/apply: pretend it was sent, so the page after sending can be checked
+      const res = import.meta.env.DEV
+        ? Response.json({ ok: true })
+        : await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { accept: 'application/json' } });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || 'not-sent');
       form.hidden = true;
