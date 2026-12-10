@@ -10,8 +10,8 @@ backend:
 # New photos go next to the existing ones, so the site can optimise them
 media_folder: src/assets/photos
 public_folder: /src/assets/photos
-site_url: https://www.teachthepassion.com
-display_url: https://www.teachthepassion.com
+site_url: https://teachthepassion.com
+display_url: https://teachthepassion.com
 logo_url: /favicon.svg
 
 collections:
@@ -56,7 +56,7 @@ collections:
               - name: payment
                 label: Card payment (Stripe)
                 widget: object
-                hint: "Paste Stripe Payment Links (buy.stripe.com/…). After a course application the dancer sees a Pay button for today's price (early bird or full), and the same links come in her confirmation email. To send someone a payment link yourself, use www.teachthepassion.com/pay (it always shows today's price). In Stripe, set each link's After payment → redirect to https://www.teachthepassion.com/paid"
+                hint: "Paste Stripe Payment Links (buy.stripe.com/…). After a course application the dancer sees a Pay button for today's price (early bird or full), and the same links come in her confirmation email. To send someone a payment link yourself, use teachthepassion.com/pay (it always shows today's price). In Stripe, set each link's After payment → redirect to https://teachthepassion.com/paid"
                 fields:
                   - { name: showAfterApply, label: Show the Pay button after a course application, widget: boolean }
                   - name: links

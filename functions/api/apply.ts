@@ -101,7 +101,7 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
       : type === 'workshop'
         ? `<p>Hi ${first},</p><p>Thank you for your interest in the Teaching Basics workshop${d.workshop ? ` (${esc(d.workshop)})` : ''}. I’ll write to you shortly with the details and how to pay. Your spot is held once payment is made.</p>`
         : `<p>Hi ${first},</p><p>Thank you for your interest in hosting Teach the Passion at ${esc(d.studio)}. I’ll reply personally within a few days with details and possible dates.</p>`;
-  const confirmation = `<div style="font-family:Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6;color:#363132;max-width:560px">${body}<p>Warmly,<br>Anastasia<br>Teach the Passion</p><p style="font-size:13px;color:#ad9195"><a href="https://www.teachthepassion.com" style="color:#963b49">teachthepassion.com</a> · Instagram ${site.contact.instagramHandle}</p></div>`;
+  const confirmation = `<div style="font-family:Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6;color:#363132;max-width:560px">${body}<p>Warmly,<br>Anastasia<br>Teach the Passion</p><p style="font-size:13px;color:#ad9195"><a href="https://teachthepassion.com" style="color:#963b49">teachthepassion.com</a> · Instagram ${site.contact.instagramHandle}</p></div>`;
 
   // Hidden copy of every email (the notification and the dancer's confirmation), if APPLY_BCC_EMAIL is set
   const bcc = (env.APPLY_BCC_EMAIL || '').split(',').map((s) => s.trim()).filter(Boolean);
