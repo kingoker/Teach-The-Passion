@@ -13,7 +13,13 @@ interface Env {
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
-    const { pathname } = new URL(request.url);
+    const url = new URL(request.url);
+    const { pathname } = url;
+    // One address for Google and visitors: teachthepassion.com → www.teachthepassion.com
+    if (url.hostname === 'teachthepassion.com') {
+      url.hostname = 'www.teachthepassion.com';
+      return Response.redirect(url.toString(), 301);
+    }
     if (pathname === '/api/apply' || pathname === '/api/apply/') {
       if (request.method === 'POST') return onRequestPost({ request, env });
       return new Response('Method not allowed', { status: 405, headers: { allow: 'POST' } });
