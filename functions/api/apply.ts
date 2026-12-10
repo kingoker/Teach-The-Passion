@@ -7,6 +7,7 @@
  *   APPLY_FROM_EMAIL sender from a domain verified in Resend, e.g. "Teach the Passion <hello@teachthepassion.com>"
  */
 import site from '../../src/data/site.json';
+import { getCoursePayment, withEmail } from '../../src/lib/pay';
 
 interface Env {
   RESEND_API_KEY?: string;
@@ -78,9 +79,14 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
     .join('');
 
   const first = esc(d.name.split(' ')[0]);
+  // Course: the same Stripe link the dancer saw after sending the form
+  const pay = type === 'intensive' ? getCoursePayment() : null;
+  const payBlock = pay
+    ? `<p>If you already know you’re in, you can hold your spot right away (${pay.early ? 'early bird, ' : ''}€${pay.amount}):</p><p style="margin:24px 0"><a href="${esc(withEmail(pay.url, d.email))}" style="display:inline-block;padding:14px 28px;border-radius:999px;background:#963b49;color:#fff;text-decoration:none;font-weight:600">Pay €${pay.amount} by card</a></p><p>It opens Stripe’s secure payment page. Your spot is held as soon as the payment comes in. Prefer to pay in parts or start with a deposit? Just reply and I’ll send you that link. No rush either: you can also pay after we’ve talked.</p>`
+    : '';
   const body =
     type === 'intensive'
-      ? `<p>Hi ${first},</p><p>Thank you for applying to Teach the Passion. I’ll read your application personally and write to you within a few days to set up a short chat, so we can make sure the course is right for you.</p><p>If you have questions in the meantime, just reply to this email.</p>`
+      ? `<p>Hi ${first},</p><p>Thank you for applying to Teach the Passion. I’ll read your application personally and write to you within a few days to set up a short chat, so we can get to know each other before the course.</p>${payBlock}<p>If you have questions in the meantime, just reply to this email.</p>`
       : type === 'workshop'
         ? `<p>Hi ${first},</p><p>Thank you for your interest in the Teaching Basics workshop${d.workshop ? ` (${esc(d.workshop)})` : ''}. I’ll write to you shortly with the details and how to pay. Your spot is held once payment is made.</p>`
         : `<p>Hi ${first},</p><p>Thank you for your interest in hosting Teach the Passion at ${esc(d.studio)}. I’ll reply personally within a few days with details and possible dates.</p>`;

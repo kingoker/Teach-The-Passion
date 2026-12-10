@@ -1,5 +1,5 @@
 ---
-import { site, intakeDates } from '../lib/site';
+import { site, intakeDates, euro, getCoursePayment } from '../lib/site';
 
 interface Props {
   /** Upcoming workshops, e.g. "Berlin · 25 April 2027" */
@@ -14,6 +14,8 @@ const types = [
   { value: 'studio', title: 'My studio', note: 'Host the course or a workshop' },
 ];
 const levels = ['Heels', 'Pole', 'Heels and pole', 'I already teach'];
+const pay = getCoursePayment();
+const later = pay?.other.filter((o) => !o.url) ?? [];
 ---
 
 <form action="/api/apply" method="post" class="apply max-w-2xl" data-apply data-email={contact.email} novalidate>
@@ -114,18 +116,52 @@ const levels = ['Heels', 'Pole', 'Heels and pole', 'I already teach'];
     <button type="submit" class="btn btn-wine btn-lg w-full disabled:opacity-60 sm:w-auto" data-submit>
       <span data-submit-label>Send my application</span> <span class="arrow" aria-hidden="true">→</span>
     </button>
-    <p class="mt-4 text-[0.95rem] text-muted">Nothing to pay now. I reply personally within a few days. You can also write to <a class="link text-char" href={`mailto:${contact.email}`}>{contact.email}</a>.</p>
+    <p class="mt-4 text-[0.95rem] text-muted"><span data-note>{pay ? 'Nothing to pay yet. After sending you can pay by card right away, or wait until we’ve talked.' : 'Nothing to pay now. I reply personally within a few days.'}</span> You can also write to <a class="link text-char" href={`mailto:${contact.email}`}>{contact.email}</a>.</p>
   </div>
   <p class="mt-4 min-h-6 text-[0.95rem] font-medium text-wine" role="status" aria-live="polite" data-status></p>
 </form>
 
-<div class="max-w-xl" data-done hidden tabindex="-1">
+<div class="max-w-2xl scroll-mt-32" data-done hidden tabindex="-1">
   <p class="display text-6xl text-wine">Thank you</p>
-  <p class="mt-4 text-lg">Your message is with me. Here’s what happens next:</p>
+  <p class="mt-4 text-lg" data-done-lead>Your message is with me. Here’s what happens next:</p>
+
+  {pay && (
+    <div class="mt-10" data-pay hidden>
+      <p class="text-lg">Your application is with me. If you already know you’re in, you can hold your spot right away.</p>
+      <!-- An admission ticket: the stub carries the group, the body carries the price and the way in -->
+      <div class="ticket mt-6">
+        <div class="ticket-stub">
+          <p class="label text-rose">Your spot</p>
+          <p class="mt-3 text-lg font-semibold text-white">{intake.label}</p>
+          <p class="mt-1 text-blush/75">{intakeDates}<br />{intake.city}</p>
+        </div>
+        <div class="ticket-body">
+          <p class="label text-blush/60">{pay.early ? 'Early bird' : 'Full course'}</p>
+          <p class="mt-3 flex items-baseline gap-4">
+            <span class="display text-[clamp(3.5rem,9vw,5.5rem)] text-white">{euro(pay.amount)}</span>
+            {pay.early && <s class="text-blush/60">{euro(pay.full)}</s>}
+          </p>
+          <a href={pay.url} class="btn btn-rose btn-lg mt-6 w-full sm:w-auto" data-pay-link target="_blank" rel="noopener">
+            Pay {euro(pay.amount)} by card <span class="arrow" aria-hidden="true">→</span>
+          </a>
+          <p class="mt-4 text-[0.9rem] text-blush/70">Opens Stripe’s secure payment page. Your spot is held as soon as the payment comes in.</p>
+        </div>
+      </div>
+      <p class="mt-6 text-[0.95rem] text-muted">
+        {pay.other.filter((o) => o.url).map((o) => (
+          <><a class="link text-char" href={o.url} data-pay-link target="_blank" rel="noopener">{o.label.toLowerCase() === 'deposit first' ? `Pay the ${o.note} deposit` : `Pay ${o.label.toLowerCase()} (${o.note})`}</a>{' · '}</>
+        ))}
+        {later.length > 0 && <>Prefer to pay {later.map((o) => (o.label === 'Deposit first' ? `a ${o.note} deposit first` : `${o.label.toLowerCase()} (${o.note})`)).join(' or ')}? Reply to my email and I’ll send you that link. </>}
+        No rush either: the same link is in your email, so you can also pay after we’ve talked.
+      </p>
+      <p class="mt-10 text-lg">What happens next:</p>
+    </div>
+  )}
+
   <ol class="mt-6 space-y-4">
     <li class="flex gap-4"><span class="step-dot">1</span><span>I read it myself, usually within a few days.</span></li>
     <li class="flex gap-4"><span class="step-dot">2</span><span>I reply from {contact.email}. Check your spam folder just in case.</span></li>
-    <li class="flex gap-4"><span class="step-dot">3</span><span data-done-last>We set up a short chat to see if the course is right for you.</span></li>
+    <li class="flex gap-4"><span class="step-dot">3</span><span data-done-last>We set up a short chat to get to know each other before the course.</span></li>
   </ol>
 </div>
 
@@ -143,6 +179,32 @@ const levels = ['Heels', 'Pole', 'Heels and pole', 'I already teach'];
   /* Big tappable choice cards */
   .option { position: relative; display: block; cursor: pointer; }
   .option input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+  /* Admission ticket: stub + body, perforated between them, notches cut in the blush background */
+  .ticket {
+    --notch: 0.9rem;
+    display: grid; overflow: hidden; border-radius: 1.25rem; background: var(--color-ink); color: var(--color-blush);
+    box-shadow: 0 24px 48px -24px rgb(28 18 20 / 0.55);
+  }
+  .ticket-stub, .ticket-body { position: relative; padding: 1.6rem 1.6rem; }
+  .ticket-stub { background: var(--color-wine-deep); }
+  .ticket-body { border-top: 2px dashed color-mix(in oklab, var(--color-rose) 45%, transparent); }
+  .ticket-body::before, .ticket-body::after {
+    content: ''; position: absolute; top: calc(var(--notch) * -1 - 1px); width: calc(var(--notch) * 2); height: calc(var(--notch) * 2);
+    border-radius: 999px; background: var(--color-blush);
+  }
+  .ticket-body::before { left: calc(var(--notch) * -1); }
+  .ticket-body::after { right: calc(var(--notch) * -1); }
+  @media (min-width: 640px) {
+    .ticket { grid-template-columns: 15rem 1fr; }
+    .ticket-stub, .ticket-body { padding: 2rem; }
+    .ticket-body { border-top: 0; border-left: 2px dashed color-mix(in oklab, var(--color-rose) 45%, transparent); }
+    .ticket-body::before { left: calc(var(--notch) * -1 - 1px); top: calc(var(--notch) * -1); }
+    .ticket-body::after { right: auto; left: calc(var(--notch) * -1 - 1px); top: auto; bottom: calc(var(--notch) * -1); }
+  }
+  [data-pay]:not([hidden]) .ticket { animation: ticket-in 0.9s var(--ease-silk) both; }
+  @keyframes ticket-in { from { opacity: 0; transform: translateY(18px) rotate(-1.5deg); } }
+  @media (prefers-reduced-motion: reduce) { [data-pay]:not([hidden]) .ticket { animation: none; } }
+
   .option-box {
     display: block; height: 100%; padding: 1rem 1.1rem; border-radius: 1rem; background: color-mix(in oklab, #fff 55%, transparent);
     box-shadow: inset 0 0 0 1px var(--color-dust); transition: background-color 0.25s, color 0.25s, box-shadow 0.25s, transform 0.4s var(--ease-silk);
@@ -160,10 +222,17 @@ const levels = ['Heels', 'Pole', 'Heels and pole', 'I already teach'];
   const submitLabel = form.querySelector<HTMLElement>('[data-submit-label]')!;
   const message = form.querySelector<HTMLTextAreaElement>('[data-message]')!;
 
-  const copy: Record<string, { button: string; hint: string; last: string }> = {
-    intensive: { button: 'Send my application', hint: 'How long you’ve been dancing, where you’d like to teach, questions…', last: 'We set up a short chat to see if the course is right for you.' },
-    workshop: { button: 'Book my spot', hint: 'Questions about the workshop, or which city you’d like it in…', last: 'You get the workshop details and how to pay for your spot.' },
-    studio: { button: 'Send studio request', hint: 'Your studio’s city, size, poles, and dates that could work…', last: 'We talk about dates, space and terms for your studio.' },
+  const pay = done.querySelector<HTMLElement>('[data-pay]');
+  const note = form.querySelector<HTMLElement>('[data-note]')!;
+  const copy: Record<string, { button: string; hint: string; last: string; note: string }> = {
+    intensive: {
+      button: 'Send my application',
+      hint: 'How long you’ve been dancing, where you’d like to teach, questions…',
+      last: 'We set up a short chat to get to know each other before the course.',
+      note: pay ? 'Nothing to pay yet. After sending you can pay by card right away, or wait until we’ve talked.' : 'Nothing to pay now. I reply personally within a few days.',
+    },
+    workshop: { button: 'Book my spot', hint: 'Questions about the workshop, or which city you’d like it in…', last: 'You get the workshop details and how to pay for your spot.', note: 'Nothing to pay now. I reply personally within a few days.' },
+    studio: { button: 'Send studio request', hint: 'Your studio’s city, size, poles, and dates that could work…', last: 'We talk about dates, space and terms for your studio.', note: 'I reply personally within a few days.' },
   };
 
   const showFor = (type: string) => {
@@ -174,6 +243,7 @@ const levels = ['Heels', 'Pole', 'Heels and pole', 'I already teach'];
     const c = copy[type] ?? copy.intensive;
     submitLabel.textContent = c.button;
     message.placeholder = c.hint;
+    note.textContent = c.note;
     done.querySelector('[data-done-last]')!.textContent = c.last;
   };
   const pick = (type: string) => {
@@ -236,6 +306,18 @@ const levels = ['Heels', 'Pole', 'Heels and pole', 'I already teach'];
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || 'not-sent');
       form.hidden = true;
+      const type = (form.elements.namedItem('type') as RadioNodeList).value;
+      if (pay && type === 'intensive') {
+        // Prefill her email on the Stripe page
+        const email = (form.elements.namedItem('email') as HTMLInputElement).value.trim();
+        pay.querySelectorAll<HTMLAnchorElement>('[data-pay-link]').forEach((a) => {
+          const u = new URL(a.href);
+          u.searchParams.set('prefilled_email', email);
+          a.href = u.toString();
+        });
+        pay.hidden = false;
+        done.querySelector<HTMLElement>('[data-done-lead]')!.hidden = true;
+      }
       done.hidden = false;
       done.focus();
     } catch (err) {

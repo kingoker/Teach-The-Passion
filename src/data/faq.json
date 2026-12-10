@@ -115,6 +115,10 @@
       "title": "Payments",
       "questions": [
         {
+          "question": "How do I pay?",
+          "answer": "By card, on a secure Stripe page. After you send your application you’ll see a payment link, and I send the same link by email. Your spot is held as soon as the payment comes in. Prefer to pay in 3 parts or start with a deposit? Just tell me and I’ll send you the right link."
+        },
+        {
           "question": "Are early bird prices available?",
           "answer": "When available, early bird pricing is offered for limited time / limited spots."
         },

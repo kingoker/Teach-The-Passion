@@ -33,7 +33,7 @@ We use a few trusted services to run the site and the course:
 - **Vercel** for website hosting
 - **Resend** to send form emails
 - **Google (Gmail)** for email
-- **Stripe** for payments [CHECK: payment provider]
+- **Stripe** for card payments (you pay on Stripe’s own secure page; we never see your card details)
 
 Some of these providers may process data outside the EU. When they do, they use safeguards approved by the European Commission, such as Standard Contractual Clauses.
 

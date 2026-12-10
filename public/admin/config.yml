@@ -53,6 +53,20 @@ collections:
                   - { name: rest, label: Next payments, widget: list, field: { name: amount, label: Amount, widget: number, value_type: int } }
               - { name: deposit, label: Deposit, widget: number, value_type: int }
               - { name: balanceDue, label: "Rest of the payment is due (used in the FAQ)", widget: string }
+              - name: payment
+                label: Card payment (Stripe)
+                widget: object
+                hint: "Paste Stripe Payment Links (buy.stripe.com/…). After a course application the dancer sees a Pay button for today's price (early bird or full), and the same link comes in her confirmation email."
+                fields:
+                  - { name: showAfterApply, label: Show the Pay button after a course application, widget: boolean }
+                  - name: links
+                    label: Payment links
+                    widget: object
+                    fields:
+                      - { name: earlyBird, label: Early bird price link, widget: string, required: false }
+                      - { name: full, label: Full price link, widget: string, required: false }
+                      - { name: installments, label: "First of 3 payments link (optional; empty = 'reply and I'll send a link')", widget: string, required: false }
+                      - { name: deposit, label: "Deposit link (optional; empty = 'reply and I'll send a link')", widget: string, required: false }
           - name: contact
             label: Contact
             widget: object

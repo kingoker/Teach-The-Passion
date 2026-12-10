@@ -4,10 +4,11 @@ import Base from '../layouts/Base.astro';
 import Logo from '../components/Logo.astro';
 import ApplyForm from '../components/ApplyForm.astro';
 import { photo, photos } from '../lib/photos';
-import { site, euro, intakeDates, formatDate, getUpcomingWorkshops, getReviews } from '../lib/site';
+import { site, euro, intakeDates, formatDate, getUpcomingWorkshops, getReviews, getCoursePayment } from '../lib/site';
 import { faq, faqGroups } from '../data/faq';
 
 const { intake, pricing, contact } = site;
+const coursePay = getCoursePayment();
 const workshops = await getUpcomingWorkshops();
 const workshopOptions = workshops.map((w) => `${w.data.city} · ${formatDate(w.data.date)}`);
 const reviews = await getReviews();
@@ -312,6 +313,7 @@ const jsonLd = [
           </div>
         </div>
         <p class="mt-16"><a href="#apply" class="btn btn-rose btn-lg">Apply for {intake.label.toLowerCase()} <span class="arrow" aria-hidden="true">→</span></a></p>
+        <p class="mt-6 max-w-lg text-blush/75">{coursePay ? 'Apply first. Right after sending you can pay by card on a secure Stripe page, or wait until we’ve talked.' : 'Apply first. I reply personally and send you a link to pay by card.'}</p>
       </div>
     </section>
 

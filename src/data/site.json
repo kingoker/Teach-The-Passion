@@ -22,7 +22,16 @@
       ]
     },
     "deposit": 200,
-    "balanceDue": "4 weeks before the start of the course"
+    "balanceDue": "4 weeks before the start of the course",
+    "payment": {
+      "showAfterApply": true,
+      "links": {
+        "earlyBird": "https://buy.stripe.com/14AcN78bO2iDdYzbvV0x200",
+        "full": "https://buy.stripe.com/8x29AV4ZC0av3jV7fF0x203",
+        "installments": "",
+        "deposit": ""
+      }
+    }
   },
   "contact": {
     "email": "teachthepassion@gmail.com",

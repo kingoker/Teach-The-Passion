@@ -33,3 +33,5 @@ export async function getReviews() {
   const all = await getCollection('reviews', ({ data }) => data.published);
   return all.sort((a, b) => a.data.order - b.data.order);
 }
+
+export { getCoursePayment, withEmail } from './pay';
