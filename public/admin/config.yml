@@ -56,7 +56,7 @@ collections:
               - name: payment
                 label: Card payment (Stripe)
                 widget: object
-                hint: "Paste Stripe Payment Links (buy.stripe.com/…). After a course application the dancer sees a Pay button for today's price (early bird or full), and the same link comes in her confirmation email."
+                hint: "Paste Stripe Payment Links (buy.stripe.com/…). After a course application the dancer sees a Pay button for today's price (early bird or full), and the same links come in her confirmation email. To send someone a payment link yourself, use www.teachthepassion.com/pay (it always shows today's price). In Stripe, set each link's After payment → redirect to https://www.teachthepassion.com/paid"
                 fields:
                   - { name: showAfterApply, label: Show the Pay button after a course application, widget: boolean }
                   - name: links

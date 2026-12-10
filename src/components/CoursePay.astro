@@ -1,0 +1,50 @@
+---
+/**
+ * The ways to pay for the course: the ticket with today's price, then paying in parts.
+ * Used after a course application (ApplyForm) and on /pay, the link Anastasia can send anyone.
+ * Every Stripe link carries data-pay-link, so a script can add the dancer's email and application number.
+ */
+import Ticket from './Ticket.astro';
+import { site, euro, getCoursePayment } from '../lib/site';
+
+interface Props {
+  /** Page colour behind the ticket */
+  on?: string;
+}
+const { on } = Astro.props;
+const pay = getCoursePayment()!;
+const { contact } = site;
+const ask = (what: string) =>
+  `mailto:${contact.email}?subject=${encodeURIComponent(`Payment link: ${what}`)}&body=${encodeURIComponent(`Hi Anastasia,\n\nCould you send me the link to pay ${what}?\n\n`)}`;
+---
+
+<Ticket on={on}>
+  <p class="label text-blush/60">{pay.early ? 'Early bird' : 'Full course'}</p>
+  <p class="mt-3 flex items-baseline gap-4">
+    <span class="display text-[clamp(3.5rem,9vw,5.5rem)] text-white">{euro(pay.amount)}</span>
+    {pay.early && <s class="text-blush/60">{euro(pay.full)}</s>}
+  </p>
+  <a href={pay.url} class="btn btn-rose btn-lg mt-6 w-full sm:w-auto" data-pay-link target="_blank" rel="noopener">
+    Pay {euro(pay.amount)} by card <span class="arrow" aria-hidden="true">→</span>
+  </a>
+  <p class="mt-4 text-[0.9rem] text-blush/70">Opens Stripe’s secure payment page in a new tab. Your spot is held as soon as the payment comes in.</p>
+</Ticket>
+
+<div class="mt-8">
+  <p class="label text-wine">Or pay in parts</p>
+  <ul class="rows mt-4">
+    {pay.other.map((o) => (
+      <li class="grid gap-3 py-5 sm:grid-cols-[1fr_auto] sm:items-center sm:gap-8">
+        <div>
+          <p class="font-semibold text-char">{o.label} <span class="font-normal text-muted">· {o.note}</span></p>
+          <p class="mt-1 text-[0.95rem] text-muted">{o.detail}</p>
+        </div>
+        {o.url ? (
+          <a href={o.url} class="btn btn-line" data-pay-link target="_blank" rel="noopener">{o.button} <span class="arrow" aria-hidden="true">→</span></a>
+        ) : (
+          <a href={ask(o.ask)} class="link justify-self-start text-[0.95rem] font-semibold text-wine">Ask me for this link</a>
+        )}
+      </li>
+    ))}
+  </ul>
+</div>

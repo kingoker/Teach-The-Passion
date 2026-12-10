@@ -1,0 +1,38 @@
+---
+/**
+ * Where Stripe sends her after paying. In Stripe: Payment link → After payment → "Don't show confirmation page,
+ * redirect customers to your website" → https://www.teachthepassion.com/paid
+ */
+import Base from '../layouts/Base.astro';
+import Logo from '../components/Logo.astro';
+import Ticket from '../components/Ticket.astro';
+import { site } from '../lib/site';
+
+const { contact, intake } = site;
+---
+<Base title="Payment received | Teach the Passion" description="Your spot is held." noindex>
+  <main id="main" class="px-5 pt-10 pb-24 sm:px-10 sm:pt-14 lg:pb-36">
+    <div class="mx-auto max-w-6xl">
+      <a href="/" class="inline-block text-wine" aria-label="Teach the Passion, homepage"><Logo class="h-9 w-auto" /></a>
+      <div class="mt-16 grid gap-14 lg:mt-24 lg:grid-cols-[1fr_1.5fr] lg:items-center lg:gap-20">
+        <div>
+          <p class="label text-wine">Payment received</p>
+          <h1 class="display mt-6 text-[clamp(3.5rem,9vw,7rem)] text-char">You’re in</h1>
+          <p class="mt-6 max-w-md text-muted">Your spot in the {intake.label.toLowerCase()} is held. I’m really glad you’re coming.</p>
+        </div>
+        <Ticket paid on="var(--color-powder)" class="is-in">
+          <p class="label text-blush/60">What happens now</p>
+          <ol class="mt-5 space-y-3 text-blush/85 sm:pb-28">
+            <li>Stripe emails you the receipt in a minute or two.</li>
+            <li>I write to you personally within a few days.</li>
+            <li>Before the start you get the schedule, what to bring and the studio address.</li>
+          </ol>
+        </Ticket>
+      </div>
+      <p class="mt-16 max-w-xl text-[0.95rem] text-muted">
+        Didn’t get the receipt? Check your spam folder, or write to <a class="link text-char" href={`mailto:${contact.email}`}>{contact.email}</a>.
+      </p>
+      <p class="mt-8"><a href="/" class="btn btn-line">Back to the homepage</a></p>
+    </div>
+  </main>
+</Base>

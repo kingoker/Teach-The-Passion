@@ -8,4 +8,4 @@
 /apply            /#apply      301
 /apply/thanks     /thanks      301
 /blank            /#workshops  301
-/_paylink/*       /#dates      302
+/_paylink/*       /pay         302

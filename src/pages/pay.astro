@@ -1,0 +1,55 @@
+---
+/**
+ * teachthepassion.com/pay: one link Anastasia can send anyone (DM, email, story), always showing today's price.
+ * Optional ?email=… prefills the Stripe page; ?ref=TTP-XXXX ties the payment to an application.
+ */
+import Base from '../layouts/Base.astro';
+import Logo from '../components/Logo.astro';
+import CoursePay from '../components/CoursePay.astro';
+import { site, intakeDates, getCoursePayment } from '../lib/site';
+
+const pay = getCoursePayment();
+const { contact, intake } = site;
+---
+<Base title="Pay for the course | Teach the Passion" description={`Hold your spot in the ${intake.label.toLowerCase()} (${intakeDates}, ${intake.city}).`} noindex>
+  <main id="main" class="px-5 pt-10 pb-24 sm:px-10 sm:pt-14 lg:pb-36">
+    <div class="mx-auto max-w-6xl">
+      <a href="/" class="inline-block text-wine" aria-label="Teach the Passion, homepage"><Logo class="h-9 w-auto" /></a>
+      <div class="mt-16 grid gap-14 lg:mt-24 lg:grid-cols-[1fr_1.35fr] lg:gap-20">
+        <div>
+          <p class="label text-wine">{intake.label} · {intake.city}</p>
+          <h1 class="display mt-6 text-[clamp(3.5rem,9vw,7rem)] text-char">Hold your spot</h1>
+          <p class="mt-6 max-w-md text-muted">
+            {intakeDates}. {intake.spotsTotal} dancers at most, so every one of you gets my eyes and my feedback.
+            Pay by card on Stripe’s secure page; you get a receipt by email straight away.
+          </p>
+          <p class="mt-6 max-w-md text-[0.95rem] text-muted">
+            Haven’t applied yet? <a class="link text-wine" href="/#apply">Send your application first</a>, so I know who you are.
+            Questions about paying: <a class="link text-char" href={`mailto:${contact.email}`}>{contact.email}</a>.
+          </p>
+        </div>
+        <div>
+          {pay ? (
+            <div data-pay-page><CoursePay on="var(--color-powder)" /></div>
+          ) : (
+            <p class="rounded-2xl bg-blush px-6 py-5">Card payments aren’t open right now. Write to <a class="link text-wine" href={`mailto:${contact.email}`}>{contact.email}</a> and I’ll send you a link.</p>
+          )}
+        </div>
+      </div>
+    </div>
+  </main>
+</Base>
+
+<script>
+  // Carry ?email= and ?ref= over to Stripe, so the link Anastasia sends can be personal
+  const q = new URLSearchParams(location.search);
+  const email = q.get('email')?.trim() ?? '';
+  const ref = q.get('ref')?.trim().toUpperCase() ?? '';
+  document.querySelector('[data-pay-page] .ticket')?.classList.add('is-in');
+  document.querySelectorAll<HTMLAnchorElement>('[data-pay-page] [data-pay-link]').forEach((a) => {
+    const u = new URL(a.href);
+    if (/^\S+@\S+\.\S+$/.test(email)) u.searchParams.set('prefilled_email', email);
+    if (/^TTP-[A-Z0-9]{4}$/.test(ref)) u.searchParams.set('client_reference_id', ref);
+    a.href = u.toString();
+  });
+</script>

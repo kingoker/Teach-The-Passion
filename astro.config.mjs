@@ -25,6 +25,6 @@ export default defineConfig({
   site: 'https://www.teachthepassion.com',
   output: 'static',
   trailingSlash: 'ignore',
-  integrations: [adminIndex, sitemap({ filter: (page) => !page.includes('/admin') && !page.includes('/thanks') })],
+  integrations: [adminIndex, sitemap({ filter: (page) => !page.includes('/admin') && !/\/(thanks|pay|paid)\/?$/.test(new URL(page).pathname) })],
   vite: { plugins: [tailwindcss()] },
 });

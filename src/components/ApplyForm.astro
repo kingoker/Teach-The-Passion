@@ -1,5 +1,6 @@
 ---
-import { site, intakeDates, euro, getCoursePayment } from '../lib/site';
+import CoursePay from './CoursePay.astro';
+import { site, intakeDates, getCoursePayment } from '../lib/site';
 
 interface Props {
   /** Upcoming workshops, e.g. "Berlin · 25 April 2027" */
@@ -15,7 +16,6 @@ const types = [
 ];
 const levels = ['Heels', 'Pole', 'Heels and pole', 'I already teach'];
 const pay = getCoursePayment();
-const later = pay?.other.filter((o) => !o.url) ?? [];
 ---
 
 <form action="/api/apply" method="post" class="apply max-w-2xl" data-apply data-email={contact.email} novalidate>
@@ -105,6 +105,7 @@ const later = pay?.other.filter((o) => !o.url) ?? [];
 
   <!-- Bots fill in hidden fields -->
   <div class="hidden" aria-hidden="true"><input name="company_url" tabindex="-1" autocomplete="off" /></div>
+  <input type="hidden" name="ref" data-ref-input />
 
   <label class="mt-10 flex items-start gap-3 text-[0.95rem]">
     <input type="checkbox" name="consent" required class="mt-0.5 size-5 shrink-0 accent-wine" aria-describedby="err-consent" />
@@ -128,32 +129,8 @@ const later = pay?.other.filter((o) => !o.url) ?? [];
   {pay && (
     <div class="mt-10" data-pay hidden>
       <p class="text-lg">Your application is with me. If you already know you’re in, you can hold your spot right away.</p>
-      <!-- An admission ticket: the stub carries the group, the body carries the price and the way in -->
-      <div class="ticket mt-6">
-        <div class="ticket-stub">
-          <p class="label text-rose">Your spot</p>
-          <p class="mt-3 text-lg font-semibold text-white">{intake.label}</p>
-          <p class="mt-1 text-blush/75">{intakeDates}<br />{intake.city}</p>
-        </div>
-        <div class="ticket-body">
-          <p class="label text-blush/60">{pay.early ? 'Early bird' : 'Full course'}</p>
-          <p class="mt-3 flex items-baseline gap-4">
-            <span class="display text-[clamp(3.5rem,9vw,5.5rem)] text-white">{euro(pay.amount)}</span>
-            {pay.early && <s class="text-blush/60">{euro(pay.full)}</s>}
-          </p>
-          <a href={pay.url} class="btn btn-rose btn-lg mt-6 w-full sm:w-auto" data-pay-link target="_blank" rel="noopener">
-            Pay {euro(pay.amount)} by card <span class="arrow" aria-hidden="true">→</span>
-          </a>
-          <p class="mt-4 text-[0.9rem] text-blush/70">Opens Stripe’s secure payment page. Your spot is held as soon as the payment comes in.</p>
-        </div>
-      </div>
-      <p class="mt-6 text-[0.95rem] text-muted">
-        {pay.other.filter((o) => o.url).map((o) => (
-          <><a class="link text-char" href={o.url} data-pay-link target="_blank" rel="noopener">{o.label.toLowerCase() === 'deposit first' ? `Pay the ${o.note} deposit` : `Pay ${o.label.toLowerCase()} (${o.note})`}</a>{' · '}</>
-        ))}
-        {later.length > 0 && <>Prefer to pay {later.map((o) => (o.label === 'Deposit first' ? `a ${o.note} deposit first` : `${o.label.toLowerCase()} (${o.note})`)).join(' or ')}? Reply to my email and I’ll send you that link. </>}
-        No rush either: the same link is in your email, so you can also pay after we’ve talked.
-      </p>
+      <div class="mt-6"><CoursePay /></div>
+      <p class="mt-6 text-[0.95rem] text-muted">No rush: the same links are in your email<span data-ref-line hidden> (application <b class="font-semibold text-char" data-ref></b>)</span>, so you can also pay after we’ve talked.</p>
       <p class="mt-10 text-lg">What happens next:</p>
     </div>
   )}
@@ -179,30 +156,7 @@ const later = pay?.other.filter((o) => !o.url) ?? [];
   /* Big tappable choice cards */
   .option { position: relative; display: block; cursor: pointer; }
   .option input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
-  /* Admission ticket: stub + body, perforated between them, notches cut in the blush background */
-  .ticket {
-    --notch: 0.9rem;
-    display: grid; overflow: hidden; border-radius: 1.25rem; background: var(--color-ink); color: var(--color-blush);
-    box-shadow: 0 24px 48px -24px rgb(28 18 20 / 0.55);
-  }
-  .ticket-stub, .ticket-body { position: relative; padding: 1.6rem 1.6rem; }
-  .ticket-stub { background: var(--color-wine-deep); }
-  .ticket-body { border-top: 2px dashed color-mix(in oklab, var(--color-rose) 45%, transparent); }
-  .ticket-body::before, .ticket-body::after {
-    content: ''; position: absolute; top: calc(var(--notch) * -1 - 1px); width: calc(var(--notch) * 2); height: calc(var(--notch) * 2);
-    border-radius: 999px; background: var(--color-blush);
-  }
-  .ticket-body::before { left: calc(var(--notch) * -1); }
-  .ticket-body::after { right: calc(var(--notch) * -1); }
-  @media (min-width: 640px) {
-    .ticket { grid-template-columns: 15rem 1fr; }
-    .ticket-stub, .ticket-body { padding: 2rem; }
-    .ticket-body { border-top: 0; border-left: 2px dashed color-mix(in oklab, var(--color-rose) 45%, transparent); }
-    .ticket-body::before { left: calc(var(--notch) * -1 - 1px); top: calc(var(--notch) * -1); }
-    .ticket-body::after { right: auto; left: calc(var(--notch) * -1 - 1px); top: auto; bottom: calc(var(--notch) * -1); }
-  }
   [data-pay]:not([hidden]) .ticket { animation: ticket-in 0.9s var(--ease-silk) both; }
-  @keyframes ticket-in { from { opacity: 0; transform: translateY(18px) rotate(-1.5deg); } }
   @media (prefers-reduced-motion: reduce) { [data-pay]:not([hidden]) .ticket { animation: none; } }
 
   .option-box {
@@ -215,6 +169,7 @@ const later = pay?.other.filter((o) => !o.url) ?? [];
 </style>
 
 <script>
+  import { newRef } from '../lib/pay';
   const form = document.querySelector<HTMLFormElement>('[data-apply]')!;
   const done = document.querySelector<HTMLElement>('[data-done]')!;
   const status = form.querySelector<HTMLElement>('[data-status]')!;
@@ -299,6 +254,9 @@ const later = pay?.other.filter((o) => !o.url) ?? [];
       return;
     }
     submit.disabled = true;
+    // Application number: the same one goes into both emails and onto the Stripe payment
+    const refInput = form.querySelector<HTMLInputElement>('[data-ref-input]')!;
+    refInput.value ||= newRef();
     submitLabel.dataset.label = submitLabel.textContent ?? '';
     submitLabel.textContent = 'Sending…';
     try {
@@ -311,13 +269,16 @@ const later = pay?.other.filter((o) => !o.url) ?? [];
       form.hidden = true;
       const type = (form.elements.namedItem('type') as RadioNodeList).value;
       if (pay && type === 'intensive') {
-        // Prefill her email on the Stripe page
+        // Prefill her email on the Stripe page and tie the payment to this application
         const email = (form.elements.namedItem('email') as HTMLInputElement).value.trim();
         pay.querySelectorAll<HTMLAnchorElement>('[data-pay-link]').forEach((a) => {
           const u = new URL(a.href);
-          u.searchParams.set('prefilled_email', email);
+          if (email) u.searchParams.set('prefilled_email', email);
+          u.searchParams.set('client_reference_id', refInput.value);
           a.href = u.toString();
         });
+        pay.querySelector<HTMLElement>('[data-ref]')!.textContent = refInput.value;
+        pay.querySelector<HTMLElement>('[data-ref-line]')!.hidden = false;
         pay.hidden = false;
         done.querySelector<HTMLElement>('[data-done-lead]')!.hidden = true;
       }

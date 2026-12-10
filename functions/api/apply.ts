@@ -7,7 +7,7 @@
  *   APPLY_FROM_EMAIL sender from a domain verified in Resend, e.g. "Teach the Passion <hello@teachthepassion.com>"
  */
 import site from '../../src/data/site.json';
-import { getCoursePayment, withEmail } from '../../src/lib/pay';
+import { getCoursePayment, withEmail, newRef } from '../../src/lib/pay';
 
 interface Env {
   RESEND_API_KEY?: string;
@@ -50,6 +50,8 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
     studio: clip(form.get('studio'), 160),
     message: clip(form.get('message'), 4000),
     consent: form.get('consent') === 'on',
+    // Application number made in the browser (TTP-XXXX); the server makes one if it's missing
+    ref: /^TTP-[A-Z0-9]{4}$/.test(clip(form.get('ref'), 12)) ? clip(form.get('ref'), 12) : newRef(),
   };
   if (!d.name || !/^\S+@\S+\.\S+$/.test(d.email) || !d.city) return fail('Please fill in your name, a valid email and your city.');
   if (type === 'studio' && !d.studio) return fail('Please add your studio name.');
@@ -64,6 +66,7 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
 
   const rows: [string, string][] = [
     ['Type', TYPES[type]],
+    ['Application', type === 'intensive' ? d.ref : ''],
     ['Name', d.name],
     ['Email', d.email],
     ['Instagram', d.instagram],
@@ -81,8 +84,14 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
   const first = esc(d.name.split(' ')[0]);
   // Course: the same Stripe link the dancer saw after sending the form
   const pay = type === 'intensive' ? getCoursePayment() : null;
+  const btn = (href: string, text: string, filled: boolean) =>
+    `<a href="${esc(href)}" style="display:inline-block;padding:13px 26px;border-radius:999px;${filled ? 'background:#963b49;color:#fff' : 'border:1px solid #963b49;color:#963b49'};text-decoration:none;font-weight:600">${text}</a>`;
+  const parts = pay?.other.filter((o) => o.url) ?? [];
   const payBlock = pay
-    ? `<p>If you already know you’re in, you can hold your spot right away (${pay.early ? 'early bird, ' : ''}€${pay.amount}):</p><p style="margin:24px 0"><a href="${esc(withEmail(pay.url, d.email))}" style="display:inline-block;padding:14px 28px;border-radius:999px;background:#963b49;color:#fff;text-decoration:none;font-weight:600">Pay €${pay.amount} by card</a></p><p>It opens Stripe’s secure payment page. Your spot is held as soon as the payment comes in. Prefer to pay in parts or start with a deposit? Just reply and I’ll send you that link. No rush either: you can also pay after we’ve talked.</p>`
+    ? `<p>If you already know you’re in, you can hold your spot right away (${pay.early ? 'early bird, ' : ''}€${pay.amount}):</p>` +
+      `<p style="margin:24px 0 12px">${btn(withEmail(pay.url, d.email, d.ref), `Pay €${pay.amount} by card`, true)}</p>` +
+      parts.map((o) => `<p style="margin:0 0 12px">${btn(withEmail(o.url, d.email, d.ref), `${esc(o.button)} (${esc(o.label.toLowerCase())})`, false)}</p>`).join('') +
+      `<p>It opens Stripe’s secure payment page. Your spot is held as soon as the payment comes in.${parts.length < pay.other.length ? ' Prefer to pay in parts or start with a deposit? Just reply and I’ll send you that link.' : ''} No rush either: you can also pay after we’ve talked.</p>`
     : '';
   const body =
     type === 'intensive'
@@ -105,10 +114,10 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
         from,
         to,
         reply_to: d.email,
-        subject: `${TYPES[type]}: ${d.name}`,
+        subject: `${TYPES[type]}: ${d.name}${type === 'intensive' ? ` · ${d.ref}` : ''}`,
         html: `<div style="font-family:Helvetica,Arial,sans-serif;font-size:15px;color:#363132"><h2 style="font-weight:400">${TYPES[type]}</h2><table>${table}</table></div>`,
       }),
-      send({ from, to: d.email, reply_to: to, subject: 'Your message to Teach the Passion', html: confirmation }),
+      send({ from, to: d.email, reply_to: to, subject: type === 'intensive' ? `Your application to Teach the Passion · ${d.ref}` : 'Your message to Teach the Passion', html: confirmation }),
     ]);
     if (!admin.ok) throw new Error(`Resend ${admin.status}: ${await admin.text()}`);
     if (!applicant.ok) console.error('Confirmation email failed', applicant.status, await applicant.text());
