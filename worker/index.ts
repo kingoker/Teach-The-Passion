@@ -9,6 +9,7 @@ interface Env {
   RESEND_API_KEY?: string;
   APPLY_TO_EMAIL?: string;
   APPLY_FROM_EMAIL?: string;
+  APPLY_BCC_EMAIL?: string;
 }
 
 export default {

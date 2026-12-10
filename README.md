@@ -60,6 +60,7 @@ npm run check    # проверка типов
 | `RESEND_API_KEY` | ключ из resend.com |
 | `APPLY_TO_EMAIL` | куда приходят заявки (по умолчанию teachthepassion@gmail.com) |
 | `APPLY_FROM_EMAIL` | отправитель, например `Teach the Passion <hello@teachthepassion.com>`. Домен нужно подтвердить в Resend |
+| `APPLY_BCC_EMAIL` | необязательно: скрытая копия всех писем сайта (заявка Насте и подтверждение танцовщице), можно несколько через запятую |
 
 ## Админка (`/admin`)
 

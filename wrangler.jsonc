@@ -13,5 +13,6 @@
     "run_worker_first": ["/api/*"]
   },
   "observability": { "enabled": true }
-  // Secrets (Settings → Variables and Secrets): RESEND_API_KEY, optional APPLY_FROM_EMAIL, APPLY_TO_EMAIL
+  // Secrets (Settings → Variables and Secrets): RESEND_API_KEY, optional APPLY_FROM_EMAIL, APPLY_TO_EMAIL, APPLY_BCC_EMAIL
+  // Local test: put the same names in .dev.vars (not committed) and run `npm run build && npx wrangler dev`
 }
