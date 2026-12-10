@@ -17,12 +17,6 @@ export default {
     const url = new URL(request.url);
     const { pathname } = url;
     const isApi = pathname === '/api/apply' || pathname === '/api/apply/';
-    // One address for Google and visitors: teachthepassion.com → www.teachthepassion.com.
-    // Never for the form: a redirected POST from the page becomes a cross-origin request and fails ("Failed to fetch").
-    if (url.hostname === 'teachthepassion.com' && !isApi) {
-      url.hostname = 'www.teachthepassion.com';
-      return Response.redirect(url.toString(), 301);
-    }
     if (isApi) {
       if (request.method === 'POST') return onRequestPost({ request, env });
       return new Response('Method not allowed', { status: 405, headers: { allow: 'POST' } });

@@ -22,7 +22,7 @@ const adminIndex = {
 
 // Static site for Cloudflare Pages (free). The application form is handled by functions/api/apply.ts.
 export default defineConfig({
-  site: 'https://www.teachthepassion.com',
+  site: 'https://teachthepassion.com',
   output: 'static',
   trailingSlash: 'ignore',
   integrations: [adminIndex, sitemap({ filter: (page) => !page.includes('/admin') && !/\/(thanks|pay|paid)\/?$/.test(new URL(page).pathname) })],

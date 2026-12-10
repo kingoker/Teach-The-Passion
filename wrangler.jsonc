@@ -10,7 +10,7 @@
     "directory": "./dist",
     "binding": "ASSETS",
     "not_found_handling": "404-page",
-    "run_worker_first": true // so the bare-domain redirect also runs for pages, not only for /api
+    "run_worker_first": ["/api/*"]
   },
   "observability": { "enabled": true }
   // Secrets (Settings → Variables and Secrets): RESEND_API_KEY, optional APPLY_FROM_EMAIL, APPLY_TO_EMAIL, APPLY_BCC_EMAIL
