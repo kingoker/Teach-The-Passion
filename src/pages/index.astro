@@ -3,9 +3,11 @@ import { Picture, getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Logo from '../components/Logo.astro';
 import ApplyForm from '../components/ApplyForm.astro';
-import { photo, photos } from '../lib/photos';
+import { photo, findPhoto, photos } from '../lib/photos';
+import sections from '../data/sections.json';
 import { site, euro, intakeDates, formatDate, getUpcomingWorkshops, getReviews, getCoursePayment } from '../lib/site';
 import { faq, faqGroups } from '../data/faq';
+const escapeHtml = (v: string) => v.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
 const { intake, pricing, contact } = site;
 const coursePay = getCoursePayment();
@@ -14,11 +16,21 @@ const workshopOptions = workshops.map((w) => `${w.data.city} · ${formatDate(w.d
 const reviews = await getReviews();
 const reviewCards = await Promise.all(
   reviews.map(async (r) => {
-    const image = r.data.image ? photo(r.data.image) : undefined;
+    const image = findPhoto(r.data.image);
     const full = image ? (await getImage({ src: image, width: Math.min(image.width, 900), format: 'webp' })).src : undefined;
-    return { name: r.data.name, quote: r.data.quote, featured: r.data.featured, image, full };
+    const video = r.data.video?.trim() || undefined;
+    const videoUrl = video ? undefined : r.data.videoUrl?.trim() || undefined;
+    return { name: r.data.name, quote: r.data.quote, featured: r.data.featured, image, full, video, videoUrl };
   }),
 );
+type ReviewCard = (typeof reviewCards)[number];
+/** "Watch … video": opens the uploaded video in a dialog, or the Instagram/YouTube link in a new tab */
+const watchLink = (r: ReviewCard, dialogId: string) => {
+  const cls = 'link text-base font-medium text-char';
+  if (r.video) return `<button type="button" class="${cls}" data-open="${dialogId}" aria-haspopup="dialog">Watch ${escapeHtml(r.name)}’s video</button>`;
+  if (r.videoUrl) return `<a class="${cls}" href="${escapeHtml(r.videoUrl)}" target="_blank" rel="noopener">Watch ${escapeHtml(r.name)}’s video</a>`;
+  return '';
+};
 const featuredReview = reviewCards.find((r) => r.featured);
 const reviewList = reviewCards.filter((r) => r !== featuredReview);
 
@@ -377,12 +389,13 @@ const jsonLd = [
       </div>
     </section>
 
-    <!-- 7. Reviews: one long review as a big quote, then the students' own messages, each with a short quote -->
+    <!-- 7. Reviews: one long review as a big quote, then the students' own messages and videos, each with a short quote -->
     {reviewCards.length > 0 && (
       <section id="reviews" class="py-28 lg:py-40" aria-labelledby="reviews-title">
         <div class="mx-auto max-w-7xl px-5 sm:px-10">
           <p class="label text-wine">Reviews</p>
-          <h2 id="reviews-title" class="display mt-6 text-[clamp(3.25rem,8vw,8rem)]">In their words</h2>
+          <h2 id="reviews-title" class="display mt-6 text-[clamp(3.25rem,8vw,8rem)]">{sections.reviews.title}</h2>
+          {sections.reviews.intro && <p class="mt-6 max-w-2xl text-lg text-muted">{sections.reviews.intro}</p>}
           {featuredReview && (
             <figure class="mt-14 max-w-4xl lg:mt-20">
               <blockquote class="text-[clamp(1.6rem,3vw,2.6rem)] leading-[1.25] font-light text-char">“{featuredReview.quote}”</blockquote>
@@ -391,6 +404,7 @@ const jsonLd = [
                 {featuredReview.image && (
                   <button type="button" class="link text-base font-medium text-char" data-open="review-featured" aria-haspopup="dialog">Read {featuredReview.name}’s full message</button>
                 )}
+                <Fragment set:html={watchLink(featuredReview, 'review-featured-video')} />
               </figcaption>
             </figure>
           )}
@@ -404,9 +418,19 @@ const jsonLd = [
                     <Picture src={r.image} alt="" widths={[300, 600]} sizes="(min-width: 1024px) 18vw, 72vw" formats={['avif', 'webp']} class="h-full w-full object-cover object-top" />
                   </span>
                 </button>
+              ) : r.video ? (
+                <button type="button" class="phone group relative block w-full text-left" data-open={`review-${i}-video`} aria-haspopup="dialog" aria-label={`Watch ${r.name}’s video`}>
+                  <span class="block aspect-[9/14] overflow-hidden rounded-[1.75rem] border-[6px] border-ink bg-ink shadow-[0_24px_50px_-28px_rgb(28_18_20/0.6)] transition-transform duration-700 ease-[var(--ease-silk)] group-hover:-translate-y-1.5">
+                    <video src={`${r.video}#t=0.5`} muted playsinline preload="metadata" aria-hidden="true" tabindex="-1" class="pointer-events-none h-full w-full object-cover"></video>
+                  </span>
+                  <span class="absolute inset-0 grid place-items-center" aria-hidden="true">
+                    <span class="grid size-16 place-items-center rounded-full bg-white/90 pl-1 text-2xl text-wine shadow-lg">▶</span>
+                  </span>
+                </button>
               ) : null}
               <blockquote class="mt-6 text-lg leading-snug font-light">“{r.quote}”</blockquote>
               <p class="display mt-3 text-3xl text-wine">{r.name}</p>
+              {(r.image || !r.video) && <p class="mt-2"><Fragment set:html={watchLink(r, `review-${i}-video`)} /></p>}
             </li>
           ))}
         </ul>
@@ -419,6 +443,15 @@ const jsonLd = [
             <div class="max-h-[calc(92svh-3.75rem)] overflow-y-auto">
               <img src={r.full} alt={`${r.name}’s message to Anastasia about the course`} width={r.image!.width} height={r.image!.height} loading="lazy" decoding="async" class="block h-auto w-full" />
             </div>
+          </dialog>
+        ))}
+        {[...(featuredReview?.video ? [{ id: 'review-featured-video', r: featuredReview }] : []), ...reviewList.flatMap((r, i) => (r.video ? [{ id: `review-${i}-video`, r }] : []))].map(({ id, r }) => (
+          <dialog id={id} class="review-dialog m-auto max-h-[92svh] w-[min(28rem,94vw)] overflow-hidden rounded-2xl bg-ink p-0 text-white backdrop:bg-ink/80" aria-label={`${r.name}’s video`}>
+            <div class="flex items-center justify-between px-5 py-2">
+              <p class="font-medium">{r.name}</p>
+              <button type="button" class="grid size-11 place-items-center text-2xl leading-none text-rose" data-close aria-label="Close">×</button>
+            </div>
+            <video src={r.video} controls playsinline preload="none" class="block aspect-[9/16] max-h-[calc(92svh-3.75rem)] w-full bg-black object-contain"></video>
           </dialog>
         ))}
       </section>
@@ -579,6 +612,7 @@ const jsonLd = [
   );
   document.querySelectorAll<HTMLDialogElement>('.review-dialog').forEach((d) => {
     d.querySelector('[data-close]')?.addEventListener('click', () => d.close());
+    d.addEventListener('close', () => d.querySelector('video')?.pause());
     d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
   });
 

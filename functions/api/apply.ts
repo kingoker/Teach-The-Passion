@@ -9,6 +9,12 @@
  */
 import site from '../../src/data/site.json';
 import { getCoursePayment, withEmail, newRef } from '../../src/lib/pay';
+// Texts of the emails to dancers and studios, edited in the admin (Emails); the same builder draws the admin preview
+import course from '../../src/data/emails/course.json';
+import workshop from '../../src/data/emails/workshop.json';
+import studio from '../../src/data/emails/studio.json';
+import signature from '../../src/data/emails/signature.json';
+import { renderEmail } from '../../public/admin/emails.js';
 
 interface Env {
   RESEND_API_KEY?: string;
@@ -83,25 +89,21 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
     .map(([k, v]) => `<tr><td style="padding:6px 16px 6px 0;color:#963b49;vertical-align:top;white-space:nowrap">${k}</td><td style="padding:6px 0;white-space:pre-wrap">${esc(v)}</td></tr>`)
     .join('');
 
-  const first = esc(d.name.split(' ')[0]);
-  // Course: the same Stripe link the dancer saw after sending the form
-  const pay = type === 'intensive' ? getCoursePayment() : null;
-  const btn = (href: string, text: string, filled: boolean) =>
-    `<a href="${esc(href)}" style="display:inline-block;padding:13px 26px;border-radius:999px;${filled ? 'background:#963b49;color:#fff' : 'border:1px solid #963b49;color:#963b49'};text-decoration:none;font-weight:600">${text}</a>`;
-  const parts = pay?.other.filter((o) => o.url) ?? [];
-  const payBlock = pay
-    ? `<p>If you already know you’re in, you can hold your spot right away (${pay.early ? 'early bird, ' : ''}€${pay.amount}):</p>` +
-      `<p style="margin:24px 0 12px">${btn(withEmail(pay.url, d.email, d.ref), `Pay €${pay.amount} by card`, true)}</p>` +
-      parts.map((o) => `<p style="margin:0 0 12px">${btn(withEmail(o.url, d.email, d.ref), `${esc(o.button)} (${esc(o.label.toLowerCase())})`, false)}</p>`).join('') +
-      `<p>It opens Stripe’s secure payment page. Your spot is held as soon as the payment comes in.${parts.length < pay.other.length ? ' Prefer to pay in parts or start with a deposit? Just reply and I’ll send you that link.' : ''} No rush either: you can also pay after we’ve talked.</p>`
-    : '';
-  const body =
-    type === 'intensive'
-      ? `<p>Hi ${first},</p><p>Thank you for applying to Teach the Passion. I’ll read your application personally and write to you within a few days to set up a short chat, so we can get to know each other before the course.</p>${payBlock}<p>If you have questions in the meantime, just reply to this email.</p>`
-      : type === 'workshop'
-        ? `<p>Hi ${first},</p><p>Thank you for your interest in the Teaching Basics workshop${d.workshop ? ` (${esc(d.workshop)})` : ''}. I’ll write to you shortly with the details and how to pay. Your spot is held once payment is made.</p>`
-        : `<p>Hi ${first},</p><p>Thank you for your interest in hosting Teach the Passion at ${esc(d.studio)}. I’ll reply personally within a few days with details and possible dates.</p>`;
-  const confirmation = `<div style="font-family:Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6;color:#363132;max-width:560px">${body}<p>Warmly,<br>Anastasia<br>Teach the Passion</p><p style="font-size:13px;color:#ad9195"><a href="https://teachthepassion.com" style="color:#963b49">teachthepassion.com</a> · Instagram ${site.contact.instagramHandle}</p></div>`;
+  // Course: the same Stripe link the dancer saw after sending the form, with her email and application number
+  const coursePay = type === 'intensive' ? getCoursePayment() : null;
+  const pay = coursePay
+    ? {
+        ...coursePay,
+        url: withEmail(coursePay.url, d.email, d.ref),
+        other: coursePay.other.map((o) => ({ ...o, url: o.url ? withEmail(o.url, d.email, d.ref) : '' })),
+      }
+    : null;
+  const confirmation = renderEmail({
+    kind: type === 'intensive' ? 'course' : type,
+    emails: { course, workshop, studio, signature },
+    vars: { name: d.name, ref: d.ref, workshop: d.workshop, studio: d.studio, instagram: site.contact.instagramHandle },
+    pay,
+  });
 
   // Hidden copy of every email (the notification and the dancer's confirmation), if APPLY_BCC_EMAIL is set
   const bcc = (env.APPLY_BCC_EMAIL || '').split(',').map((s) => s.trim()).filter(Boolean);
@@ -121,7 +123,7 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
         subject: `${TYPES[type]}: ${d.name}${type === 'intensive' ? ` · ${d.ref}` : ''}`,
         html: `<div style="font-family:Helvetica,Arial,sans-serif;font-size:15px;color:#363132"><h2 style="font-weight:400">${TYPES[type]}</h2><table>${table}</table></div>`,
       }),
-      send({ from, to: d.email, reply_to: to, subject: type === 'intensive' ? `Your application to Teach the Passion · ${d.ref}` : 'Your message to Teach the Passion', html: confirmation }),
+      send({ from, to: d.email, reply_to: to, subject: confirmation.subject, html: confirmation.html }),
     ]);
     if (!admin.ok) throw new Error(`Resend ${admin.status}: ${await admin.text()}`);
     if (!applicant.ok) console.error('Confirmation email failed', applicant.status, await applicant.text());

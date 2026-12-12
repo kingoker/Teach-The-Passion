@@ -1,0 +1,9 @@
+{
+  "subject": "Your application to Teach the Passion · {ref}",
+  "text": "Hi {name},\n\nThank you for applying to Teach the Passion. I’ll read your application personally and write to you within a few days to set up a short chat, so we can get to know each other before the course.",
+  "payIntro": "If you already know you’re in, you can hold your spot right away ({price}):",
+  "payNote": "It opens Stripe’s secure payment page. Your spot is held as soon as the payment comes in.",
+  "askForLink": "Prefer to pay in parts or start with a deposit? Just reply and I’ll send you that link.",
+  "noRush": "No rush either: you can also pay after we’ve talked.",
+  "after": "If you have questions in the meantime, just reply to this email."
+}

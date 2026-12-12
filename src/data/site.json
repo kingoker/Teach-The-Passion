@@ -1,9 +1,9 @@
 {
   "intake": {
-    "label": "Spring 2027 group",
+    "label": "",
     "city": "Amsterdam",
-    "startDate": "2027-03-21",
-    "endDate": "2027-03-28",
+    "startDate": "2028-03-21",
+    "days": 8,
     "spotsTotal": 8
   },
   "pricing": {

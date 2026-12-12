@@ -1,90 +1,293 @@
 # Sveltia CMS for teachthepassion.com: open /admin on the live site.
-# Every "Save" is a commit to GitHub; Cloudflare Pages rebuilds the site in about a minute.
+# Every "Save" is a commit to GitHub; Cloudflare rebuilds the site in about a minute.
+# Look and feel: public/admin/admin.css (light theme in the site's colours).
 backend:
   name: github
   repo: kingoker/Teach-The-Passion
   branch: main
   # For "Sign in with GitHub" add an OAuth helper (see README). Until then, use "Sign in with token".
   # base_url: https://ttp-cms-auth.<your-account>.workers.dev
+  commit_messages:
+    create: "Admin: add {{collection}} “{{slug}}”"
+    update: "Admin: update {{collection}} “{{slug}}”"
+    delete: "Admin: delete {{collection}} “{{slug}}”"
+    uploadMedia: "Admin: upload {{path}}"
+    deleteMedia: "Admin: delete {{path}}"
 
 # New photos go next to the existing ones, so the site can optimise them
 media_folder: src/assets/photos
 public_folder: /src/assets/photos
 site_url: https://teachthepassion.com
 display_url: https://teachthepassion.com
-logo_url: /favicon.svg
+logo:
+  src: /favicon.svg
 
+# The live preview pane only shows raw data for this site, so each collection switches it off: more room for the form
 collections:
+  # ── The course: dates, prices, payment, contacts ─────────────────────────────
   - name: settings
-    label: Site
+    label: Course and contacts
+    icon: event
+    description: The next group, prices, card payment and your contacts. Every date and price on the site comes from here.
+    editor:
+      preview: false
     files:
       - name: site
-        label: Dates, prices and contacts
+        label: Next group, prices and contacts
         file: src/data/site.json
         format: json
         fields:
           - name: intake
             label: Next group
             widget: object
+            collapsed: false
             fields:
-              - { name: label, label: "Name of the group (shown on the button: Apply for …)", widget: string }
-              - { name: city, label: City, widget: string }
-              - { name: startDate, label: Start date, widget: datetime, time_format: false, date_format: "YYYY-MM-DD", format: "YYYY-MM-DD" }
-              - { name: endDate, label: End date, widget: datetime, time_format: false, date_format: "YYYY-MM-DD", format: "YYYY-MM-DD" }
-              - { name: spotsTotal, label: Dancers per group, widget: number, value_type: int }
+              - name: startDate
+                label: First day of the course
+                hint: "Change it here and the whole site follows: the big date heading, the ticket on the first screen, the application form, the payment page, the Google description and the buttons."
+                widget: datetime
+                time_format: false
+                date_format: "D MMMM YYYY"
+                format: "YYYY-MM-DD"
+              - name: days
+                label: How many days the course lasts
+                hint: "8 means first day to last day inclusive, e.g. 21 to 28 March. The last day is worked out for you."
+                widget: number
+                value_type: int
+                min: 1
+                max: 60
+                default: 8
+              - name: city
+                label: City
+                widget: string
+              - name: spotsTotal
+                label: Dancers in the group (maximum)
+                widget: number
+                value_type: int
+                min: 1
+              - name: label
+                label: Name of the group (optional)
+                hint: "Leave empty and the site names it from the start date, e.g. “Spring 2028 group”. It appears on the button “Apply for …” and on the payment pages."
+                widget: string
+                required: false
+
           - name: pricing
-            label: Prices (EUR)
+            label: Prices in euros
             widget: object
+            collapsed: false
             fields:
-              - { name: currency, label: Currency, widget: hidden }
-              - { name: full, label: Full price, widget: number, value_type: int }
+              - { name: currency, label: Currency, widget: hidden, default: EUR }
+              - { name: full, label: Full price, widget: number, value_type: int, min: 0 }
               - name: earlyBird
                 label: Early bird
                 widget: object
                 fields:
-                  - { name: enabled, label: Show early bird price, widget: boolean }
-                  - { name: price, label: Early bird price, widget: number, value_type: int }
-                  - { name: until, label: "Valid until (optional, e.g. 31 January)", widget: string, required: false }
+                  - { name: enabled, label: Show the early bird price on the site, widget: boolean }
+                  - { name: price, label: Early bird price, widget: number, value_type: int, min: 0 }
+                  - { name: until, label: "Early bird ends (written as it should appear, e.g. 31 January)", widget: string, required: false }
               - name: installments
-                label: Pay in 3 parts
+                label: Paying in 3 parts
                 widget: object
                 fields:
-                  - { name: first, label: First payment, widget: number, value_type: int }
-                  - { name: rest, label: Next payments, widget: list, field: { name: amount, label: Amount, widget: number, value_type: int } }
-              - { name: deposit, label: Deposit, widget: number, value_type: int }
-              - { name: balanceDue, label: "Rest of the payment is due (used in the FAQ)", widget: string }
-              - name: payment
-                label: Card payment (Stripe)
+                  - { name: first, label: First payment, widget: number, value_type: int, min: 0 }
+                  - name: rest
+                    label: The next payments
+                    label_singular: Payment
+                    widget: list
+                    field: { name: amount, label: Amount, widget: number, value_type: int, min: 0 }
+              - { name: deposit, label: Deposit to hold a spot, widget: number, value_type: int, min: 0 }
+              - { name: balanceDue, label: "When the rest is due after a deposit (e.g. two weeks before the course)", hint: "Shown on the payment page and in the email: “The rest is due …”", widget: string }
+
+          - name: payment
+            label: Card payment (Stripe)
+            widget: object
+            hint: "Paste Stripe Payment Links (buy.stripe.com/…). After applying for the course the dancer sees a Pay button for today's price (early bird or full), and the same links come in her confirmation email. To send someone a link yourself, use teachthepassion.com/pay. In Stripe, set each link's After payment → redirect to https://teachthepassion.com/paid"
+            fields:
+              - { name: showAfterApply, label: Show the Pay button after a course application, widget: boolean }
+              - name: links
+                label: Payment links
                 widget: object
-                hint: "Paste Stripe Payment Links (buy.stripe.com/…). After a course application the dancer sees a Pay button for today's price (early bird or full), and the same links come in her confirmation email. To send someone a payment link yourself, use teachthepassion.com/pay (it always shows today's price). In Stripe, set each link's After payment → redirect to https://teachthepassion.com/paid"
                 fields:
-                  - { name: showAfterApply, label: Show the Pay button after a course application, widget: boolean }
-                  - name: links
-                    label: Payment links
-                    widget: object
-                    fields:
-                      - { name: earlyBird, label: Early bird price link, widget: string, required: false }
-                      - { name: full, label: Full price link, widget: string, required: false }
-                      - { name: installments, label: "First of 3 payments link (optional; empty = 'reply and I'll send a link')", widget: string, required: false }
-                      - { name: deposit, label: "Deposit link (optional; empty = 'reply and I'll send a link')", widget: string, required: false }
+                  - { name: earlyBird, label: Early bird price, widget: string, required: false }
+                  - { name: full, label: Full price, widget: string, required: false }
+                  - { name: installments, label: "First of 3 payments (empty: “reply and I'll send a link”)", widget: string, required: false }
+                  - { name: deposit, label: "Deposit (empty: “reply and I'll send a link”)", widget: string, required: false }
+
           - name: contact
-            label: Contact
+            label: Your contacts
             widget: object
             fields:
-              - { name: email, label: Email, widget: string }
+              - { name: email, label: Email for dancers and studios, widget: string }
               - { name: instagram, label: Instagram link, widget: string }
-              - { name: instagramHandle, label: Instagram name, widget: string }
-              - { name: city, label: City (footer), widget: string }
+              - { name: instagramHandle, label: "Instagram name with @", widget: string }
+              - { name: city, label: City in the footer, widget: string }
 
+  # ── Emails to dancers and studios ─────────────────────────────────────────────
+  - name: emails
+    label: Emails
+    icon: mail
+    description: "The emails people get right after sending the form on the site. Edit the text on the left, the preview on the right shows exactly what arrives."
+    editor:
+      preview: true
+    files:
+      - name: course
+        label: After a course application
+        file: src/data/emails/course.json
+        format: json
+        fields:
+          - name: subject
+            label: Subject
+            hint: "{ref} is the application number, e.g. TTP-7K3Q. It also appears in your copy and on the Stripe payment."
+            widget: string
+          - name: text
+            label: Main text
+            hint: "An empty line starts a new paragraph. {name} becomes her first name."
+            widget: text
+          - name: payIntro
+            label: Before the Pay buttons
+            hint: "Shown only when card payment is on. {price} becomes today's price, e.g. “early bird, €850”. The buttons themselves are added automatically from your Stripe links."
+            widget: text
+          - name: payNote
+            label: After the Pay buttons
+            widget: text
+          - name: askForLink
+            label: When some payment links are empty
+            hint: Added after the line above if the 3-payments or deposit link is not filled in.
+            widget: text
+            required: false
+          - name: noRush
+            label: Closing line about paying later
+            widget: text
+            required: false
+          - name: after
+            label: Last paragraph (before your signature)
+            hint: "An empty line starts a new paragraph. {name} becomes her first name."
+            widget: text
+            required: false
+      - name: workshop
+        label: After a workshop booking
+        file: src/data/emails/workshop.json
+        format: json
+        fields:
+          - { name: subject, label: Subject, widget: string }
+          - name: text
+            label: Text
+            hint: "An empty line starts a new paragraph. {name} becomes her first name, {workshop} the workshop she chose, e.g. “Berlin · 25 April 2027”."
+            widget: text
+      - name: studio
+        label: After a studio enquiry
+        file: src/data/emails/studio.json
+        format: json
+        fields:
+          - { name: subject, label: Subject, widget: string }
+          - name: text
+            label: Text
+            hint: "An empty line starts a new paragraph. {name} becomes the first name of the person who wrote, {studio} the studio name."
+            widget: text
+      - name: signature
+        label: Signature (all emails)
+        file: src/data/emails/signature.json
+        format: json
+        fields:
+          - name: text
+            label: Signature
+            hint: "Each line stays on its own line. Under it every email shows teachthepassion.com and your Instagram name from Course and contacts."
+            widget: text
+
+  # ── Workshops ─────────────────────────────────────────────────────────────────
+  - name: workshops
+    label: Workshops
+    label_singular: Workshop
+    icon: groups
+    description: Upcoming workshops appear on the site by themselves and disappear the day after.
+    folder: src/content/workshops
+    create: true
+    slug: "{{slug}}-{{city}}-{{year}}"
+    summary: "{{city}} · {{date | date('D MMMM YYYY')}}"
+    sortable_fields: [date, city]
+    editor:
+      preview: false
+    fields:
+      - { name: title, label: Title, widget: hidden, default: Teaching Basics }
+      - { name: date, label: Date, widget: datetime, time_format: false, date_format: "D MMMM YYYY", format: "YYYY-MM-DD" }
+      - { name: time, label: "Start time (e.g. 12:00)", widget: string, required: false }
+      - { name: city, label: City, widget: string }
+      - { name: country, label: Country, widget: string, required: false }
+      - { name: studio, label: Studio, widget: string, required: false }
+      - { name: price, label: Price in euros, widget: number, value_type: int, required: false }
+      - { name: published, label: Show on the site, widget: boolean, default: true }
+
+  # ── Reviews ───────────────────────────────────────────────────────────────────
+  - name: reviews
+    label: Reviews
+    label_singular: Review
+    icon: format_quote
+    description: Reviews marked “Show on the site” appear in the Reviews block, smallest order number first.
+    folder: src/content/reviews
+    create: true
+    slug: "{{name}}"
+    summary: "{{order}}. {{name}}{{featured | ternary(' · big quote', '')}}{{published | ternary('', ' · hidden')}}"
+    sortable_fields: [order, name]
+    editor:
+      preview: false
+    fields:
+      - { name: name, label: Name, widget: string }
+      - { name: city, label: "City (for you only, not shown on the site)", widget: string, required: false }
+      - { name: quote, label: Quote on the site (one or two sentences), widget: text }
+      - { name: image, label: Screenshot of the whole message (optional), widget: image, required: false }
+      - name: video
+        label: Video review (optional)
+        hint: "MP4 or MOV up to 25 MB, e.g. a short phone video. Without a screenshot the video becomes the card; with one, a “Watch … video” link appears under the name. Bigger video? Post it on Instagram and paste the link below instead."
+        widget: file
+        required: false
+        accept: "video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm"
+        media_folder: /public/videos
+        public_folder: /videos
+      - name: videoUrl
+        label: Or a link to the video on Instagram or YouTube (optional)
+        hint: Used only when no video is uploaded above. Opens in a new tab.
+        widget: string
+        required: false
+      - { name: featured, label: "Big quote at the top of Reviews (one review only)", widget: boolean, default: false, required: false }
+      - { name: order, label: Order (smaller shows first), widget: number, value_type: int, default: 0 }
+      - { name: published, label: Show on the site, widget: boolean, default: true }
+
+  # ── Headings of page blocks ───────────────────────────────────────────────────
+  - name: sections
+    label: Block headings
+    icon: title
+    editor:
+      preview: false
+    files:
+      - name: sections
+        label: Headings on the page
+        file: src/data/sections.json
+        format: json
+        fields:
+          - name: reviews
+            label: Reviews block
+            widget: object
+            collapsed: false
+            fields:
+              - { name: title, label: Big heading, widget: string, hint: "Now “In their words”. Keep it short: it is set very large." }
+              - { name: intro, label: Line under the heading (optional), widget: text, required: false }
+
+  # ── Questions ─────────────────────────────────────────────────────────────────
+  - name: faq
+    label: Questions (FAQ)
+    icon: help
+    editor:
+      preview: false
+    files:
       - name: faq
-        label: Questions (FAQ)
+        label: Questions and answers
         file: src/data/faq.json
         format: json
-        description: Drag to reorder. Empty questions are not shown.
         fields:
           - name: groups
-            label: Groups
+            label: Groups of questions
             label_singular: Group
+            hint: Drag to reorder. Empty questions are not shown.
             widget: list
             summary: "{{title}}"
             fields:
@@ -98,8 +301,15 @@ collections:
                   - { name: question, label: Question, widget: string }
                   - { name: answer, label: Answer, widget: text }
 
+  # ── Photos ────────────────────────────────────────────────────────────────────
+  - name: photos
+    label: Photos
+    icon: photo_library
+    editor:
+      preview: false
+    files:
       - name: photos
-        label: Photos
+        label: Photos on the site
         file: src/data/photos.json
         format: json
         fields:
@@ -110,7 +320,7 @@ collections:
               - { name: image, label: Photo (vertical works best), widget: image }
               - { name: alt, label: "What is in the photo (for Google and screen readers)", widget: string }
               - { name: caption, label: Name under the photo, widget: string }
-          - { name: reelTitle, label: Title of the photo strip, widget: string }
+          - { name: reelTitle, label: Title above the photo strip, widget: string }
           - name: reel
             label: Photo strip
             label_singular: Photo
@@ -140,39 +350,3 @@ collections:
             fields:
               - { name: image, label: Photo, widget: image }
               - { name: alt, label: What is in the photo, widget: string }
-
-  - name: workshops
-    label: Workshops
-    label_singular: Workshop
-    description: Upcoming workshops appear on the site by themselves and disappear after their date.
-    folder: src/content/workshops
-    create: true
-    slug: "{{slug}}-{{city}}-{{year}}"
-    summary: "{{date | date('YYYY-MM-DD')}} · {{city}}"
-    sortable_fields: [date, city]
-    fields:
-      - { name: title, label: Title, widget: hidden, default: Teaching Basics }
-      - { name: city, label: City, widget: string }
-      - { name: country, label: Country, widget: string, required: false }
-      - { name: studio, label: Studio, widget: string, required: false }
-      - { name: date, label: Date, widget: datetime, time_format: false, date_format: "YYYY-MM-DD", format: "YYYY-MM-DD" }
-      - { name: time, label: "Start time (e.g. 12:00)", widget: string, required: false }
-      - { name: price, label: Price (EUR), widget: number, value_type: int, required: false }
-      - { name: published, label: Show on the site, widget: boolean, default: true }
-
-  - name: reviews
-    label: Reviews
-    label_singular: Review
-    description: Published reviews are shown in the "Reviews" block, smallest order number first.
-    folder: src/content/reviews
-    create: true
-    slug: "{{name}}"
-    summary: "{{name}}"
-    fields:
-      - { name: name, label: Name, widget: string }
-      - { name: city, label: City, widget: string, required: false }
-      - { name: quote, label: Short quote shown on the site (one or two sentences), widget: text }
-      - { name: image, label: Screenshot of the full message (optional), widget: image, required: false }
-      - { name: featured, label: "Big quote at the top of Reviews (one review only)", widget: boolean, default: false, required: false }
-      - { name: order, label: Order (smaller shows first), widget: number, value_type: int, default: 0 }
-      - { name: published, label: Show on the site, widget: boolean, default: true }

@@ -30,6 +30,10 @@ const reviews = defineCollection({
     quote: z.string(),
     /** Screenshot of the original message, path in src/assets/photos */
     image: z.string().optional(),
+    /** Video uploaded in the admin (path in public/videos, e.g. /videos/laura.mp4) */
+    video: z.string().optional(),
+    /** Or a link to the video on Instagram or YouTube */
+    videoUrl: z.string().optional(),
     /** Shown as the big quote at the top of the Reviews block */
     featured: z.boolean().default(false),
     published: z.boolean().default(false),

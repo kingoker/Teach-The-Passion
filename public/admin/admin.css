@@ -1,0 +1,105 @@
+/*
+ * Teach the Passion admin: a light theme in the site's own colours (powder, wine, warm ink) and its typeface, Figtree.
+ * Sveltia CMS draws everything with --sui-* custom properties, so the theme only overrides those.
+ * The selectors beat Sveltia's own :root[data-theme=…] rules, so the admin stays light whatever the computer's setting.
+ */
+
+@font-face {
+  font-family: 'Figtree';
+  src: url('/fonts/figtree-latin.woff2') format('woff2');
+  font-weight: 300 900;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Figtree';
+  src: url('/fonts/figtree-latin-ext.woff2') format('woff2');
+  font-weight: 300 900;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+html:root[data-theme],
+html:root:not([data-theme]) {
+  color-scheme: light;
+
+  /* Warm ink for text, from strongest to faintest */
+  --sui-foreground-color-1-hsl: 344 15% 14%;
+  --sui-foreground-color-2-hsl: 345 11% 21%;
+  --sui-foreground-color-3-hsl: 347 11% 33%;
+  --sui-foreground-color-4-hsl: 347 8% 44%;
+  --sui-foreground-color-5-hsl: 349 12% 65%;
+
+  /* Paper white for the form, powder for the frame around it */
+  --sui-background-color-1-hsl: 0 0% 100%;
+  --sui-background-color-2-hsl: 350 50% 98%;
+  --sui-background-color-3-hsl: 352 53% 95%;
+  --sui-background-color-4-hsl: 347 31% 94%;
+  --sui-background-color-5-hsl: 350 37% 87%;
+
+  --sui-border-color-1-hsl: 352 16% 64%;
+  --sui-border-color-2-hsl: 350 23% 81%;
+  --sui-border-color-3-hsl: 348 27% 89%;
+  --sui-shadow-color: 345 30% 20%;
+
+  /* Wine: the one accent, for buttons, links, focus and selection */
+  --sui-primary-accent-color-text: hsl(351 44% 41%);
+  --sui-primary-accent-color-light: hsl(348 41% 47%);
+  --sui-primary-accent-color: hsl(351 44% 41%);
+  --sui-primary-accent-color-dark: hsl(351 45% 33%);
+  --sui-primary-accent-color-inverted: hsl(0 0% 100%);
+  --sui-primary-accent-color-translucent: hsl(351 44% 41% / 45%);
+  --sui-primary-accent-color-translucent-light: hsl(351 44% 41% / 25%);
+
+  --sui-alert-foreground-color-saturation: 70%;
+  --sui-alert-foreground-color-lightness: 26%;
+  --sui-alert-background-color-saturation: 60%;
+  --sui-alert-background-color-lightness: 94%;
+  --sui-alert-border-color-saturation: 45%;
+  --sui-alert-border-color-lightness: 75%;
+  --sui-error-border-color-lightness: 60%;
+
+  --sui-hover-background-color: hsl(350 37% 87% / 45%);
+  --sui-selected-background-color: hsl(352 53% 93%);
+  --sui-active-background-color: hsl(350 37% 87%);
+  --sui-popup-shadow-color: hsl(345 30% 20% / 18%);
+  --sui-popup-backdrop-color: hsl(345 30% 20% / 30%);
+
+  /* Typeface and size: a little larger and calmer than the default, easier to read at a glance */
+  --sui-font-family-default: 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --sui-font-size-xxx-large: 28px;
+  --sui-font-size-xx-large: 23px;
+  --sui-font-size-x-large: 20px;
+  --sui-font-size-large: 18px;
+  --sui-font-size-default: 16px;
+  --sui-font-size-small: 14px;
+  --sui-font-size-x-small: 12px;
+  --sui-heading-font-weight: 650;
+  --sui-menuitem-font-size: 15px;
+
+  /* Bigger targets, softer corners */
+  --sui-control-medium-height: 38px;
+  --sui-control-large-height: 44px;
+  --sui-control-medium-border-radius: 8px;
+  --sui-control-small-border-radius: 6px;
+  --sui-control-large-border-radius: 10px;
+  --sui-textbox-singleline-padding: 0 12px;
+  --sui-checkbox-height: 22px;
+  --sui-checkbox-border-radius: 6px;
+  --sui-focus-ring-width: 3px;
+  --sui-focus-ring-color: hsl(351 44% 41% / 55%);
+  --sui-focus-ring-offset: 2px;
+}
+
+html,
+body {
+  background: hsl(350 50% 98%);
+  color: hsl(344 15% 14%);
+  font-family: 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: hsl(352 53% 88%);
+  color: hsl(344 15% 14%);
+}
