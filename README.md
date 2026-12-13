@@ -68,6 +68,28 @@ npm run check    # проверка типов
 
 Вход: «Sign in with token» с fine-grained GitHub token (Contents: read/write только к этому репозиторию), или кнопка «Sign in with GitHub» через [sveltia-cms-auth](https://github.com/sveltia/sveltia-cms-auth) на Cloudflare Workers (бесплатно).
 
+## Заявки (админка → Applications)
+
+Каждая заявка с сайта (курс, воркшоп, студия) сохраняется строкой в Google Таблицу, а Настя смотрит и ведёт их в админке, раздел **Applications** вверху: список с фильтрами и поиском, места в ближайшем потоке, график по неделям, статусы New → In touch → Paid → Closed и заметки. Статус и заметки записываются обратно в таблицу. Письма приходят как раньше: если таблица недоступна, заявка всё равно уходит на почту.
+
+Путь заявки: форма → экран «Thank you» с оплатой картой (для курса) → два письма (Насте и танцовщице, с тем же номером TTP-XXXX и ссылкой на оплату) → строка в таблице со статусом New → Настя ведёт её в админке (письмо, «Copy payment link», статус, заметки, удаление) → после оплаты Stripe сам ставит статус Paid и пишет сумму в заметки → танцовщица попадает на /paid.
+
+Локально (`npm run dev`) всё работает как на сайте, с ключами из `.dev.vars` (он не попадает в git): форма пишет в ту же таблицу и отправляет настоящие письма, админка показывает настоящие заявки. Локальные заявки помечены: `[Test]` в теме писем и «Test from the local site» в заметках. Чтобы уведомления о тестовых заявках шли не Насте, а тебе, добавь в `.dev.vars` строку `DEV_TO_EMAIL=твой@email` (скрытая копия тогда тоже не отправляется). Без Google-ключей админка показывает демо-заявки.
+
+Подключение (один раз, ~10 минут):
+1. Создать Google Таблицу, лист назвать `Applications` (заголовки сайт допишет сам). Колонки не переставлять.
+2. [console.cloud.google.com](https://console.cloud.google.com) → новый проект → APIs & Services → Library → включить **Google Sheets API**.
+3. IAM & Admin → Service Accounts → Create service account (роль не нужна) → Keys → Add key → JSON. Скачается файл с ключом.
+4. В таблице «Поделиться» → email сервисного аккаунта (`…@….iam.gserviceaccount.com`) → **Редактор**.
+5. Cloudflare → Workers → `teach-the-passion` → Settings → Variables and Secrets:
+   - `ADMIN_PASSWORD` (secret): пароль для страницы заявок;
+   - `GOOGLE_SHEET_ID`: id из ссылки на таблицу (`docs.google.com/spreadsheets/d/<id>/edit`);
+   - `GOOGLE_SERVICE_ACCOUNT_EMAIL`: `client_email` из JSON;
+   - `GOOGLE_PRIVATE_KEY` (secret): `private_key` из JSON целиком, вместе с `-----BEGIN PRIVATE KEY-----`.
+6. Локально: те же значения в `.dev.vars`, `GOOGLE_PRIVATE_KEY` в двойных кавычках одной строкой с `\n`, как в JSON. Туда же `APPLY_FROM_EMAIL` как в Cloudflare: без него Resend доставляет письма только на адрес владельца аккаунта Resend.
+7. Оплата сама ставит Paid: Stripe → Developers → Webhooks → Add endpoint `https://teachthepassion.com/api/stripe`, события `checkout.session.completed` и `checkout.session.async_payment_succeeded`. Signing secret (`whsec_…`) → Cloudflare, переменная `STRIPE_WEBHOOK_SECRET` (secret). В каждой Payment Link: After payment → redirect на `https://teachthepassion.com/paid`.
+8. Отправить тестовую заявку и открыть админку → Applications.
+
 ## Google
 
 После запуска: добавить сайт в [Google Search Console](https://search.google.com/search-console), отправить `sitemap-index.xml`, создать бесплатный профиль Google Business (Амстердам). На странице уже есть разметка организации, курса, FAQ и воркшопов.

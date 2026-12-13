@@ -103,3 +103,38 @@ body {
   background: hsl(352 53% 88%);
   color: hsl(344 15% 14%);
 }
+
+/*
+ * Main switch in the top bar (Contents · Assets · Applications): Sveltia shows icons only;
+ * here every page gets its name, and the open one is filled, so it reads as one app with three parts.
+ */
+@media (min-width: 768px) {
+  [role='radiogroup'][aria-controls='page-container'] .inner {
+    gap: 4px;
+  }
+  [role='radiogroup'][aria-controls='page-container'] [role='radio'].iconic {
+    width: auto !important;
+    padding: 0 14px 0 10px !important;
+    gap: 7px;
+    border-radius: 999px !important;
+    color: hsl(347 11% 33%);
+  }
+  [role='radiogroup'][aria-controls='page-container'] [role='radio'].iconic::after {
+    content: attr(aria-label);
+    font: 500 15px/1 'Figtree', system-ui, sans-serif;
+    white-space: nowrap;
+  }
+  [role='radiogroup'][aria-controls='page-container'] [role='radio'].iconic:hover {
+    background: hsl(352 53% 93%);
+    color: hsl(344 15% 14%);
+  }
+  [role='radiogroup'][aria-controls='page-container'] [role='radio'][aria-checked='true'].iconic {
+    background: hsl(352 53% 92%) !important;
+    color: hsl(351 44% 41%) !important;
+  }
+}
+@media (min-width: 768px) {
+  /* Plainer names for the two built-in pages (English interface) */
+  [role='radiogroup'][aria-controls='page-container'] [role='radio'][aria-label='Contents'].iconic::after { content: 'Site content'; }
+  [role='radiogroup'][aria-controls='page-container'] [role='radio'][aria-label='Assets'].iconic::after { content: 'Photos and files'; }
+}

@@ -6,6 +6,7 @@
  *   APPLY_TO_EMAIL   where applications arrive, default teachthepassion@gmail.com
  *   APPLY_FROM_EMAIL sender from a domain verified in Resend, e.g. "Teach the Passion <hello@teachthepassion.com>"
  *   APPLY_BCC_EMAIL  optional hidden copy of every email the site sends (comma-separated for several addresses)
+ *   GOOGLE_*         optional: also save every application as a row in a Google Sheet (see functions/lib/sheets.ts)
  */
 import site from '../../src/data/site.json';
 import { getCoursePayment, withEmail, newRef } from '../../src/lib/pay';
@@ -15,12 +16,15 @@ import workshop from '../../src/data/emails/workshop.json';
 import studio from '../../src/data/emails/studio.json';
 import signature from '../../src/data/emails/signature.json';
 import { renderEmail } from '../../public/admin/emails.js';
+import { appendApplication, sheetsReady, stamp, type SheetsEnv } from '../lib/sheets';
 
-interface Env {
+interface Env extends SheetsEnv {
   RESEND_API_KEY?: string;
   APPLY_TO_EMAIL?: string;
   APPLY_FROM_EMAIL?: string;
   APPLY_BCC_EMAIL?: string;
+  /** Set only by local dev (astro.config.mjs): the application is a test from the computer */
+  LOCAL_TEST?: string;
 }
 
 const TYPES = { intensive: 'Course application', workshop: 'Workshop booking', studio: 'Studio hosting enquiry' } as const;
@@ -70,6 +74,7 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
     return fail('Online applications are not switched on yet.', 503);
   }
   const to = env.APPLY_TO_EMAIL || site.contact.email;
+  const test = env.LOCAL_TEST ? '[Test] ' : '';
   const from = env.APPLY_FROM_EMAIL || 'Teach the Passion <onboarding@resend.dev>';
 
   const rows: [string, string][] = [
@@ -114,21 +119,41 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
       body: JSON.stringify(bcc.length ? { ...payload, bcc } : payload),
     });
 
+  // Every application also becomes a row in the Google Sheet (admin → Applications). A sheet problem never loses the email.
+  const saveRow = sheetsReady(env)
+    ? appendApplication(env, {
+        Date: stamp(),
+        Ref: d.ref,
+        Type: type === 'intensive' ? 'Course' : type === 'workshop' ? 'Workshop' : 'Studio',
+        Name: d.name,
+        Email: d.email,
+        Instagram: d.instagram,
+        City: d.city,
+        Experience: type === 'studio' ? '' : d.experience,
+        Workshop: type === 'workshop' ? d.workshop || 'Next one, not chosen yet' : '',
+        Studio: type === 'studio' ? d.studio : '',
+        Message: d.message,
+        Notes: env.LOCAL_TEST ? 'Test from the local site' : '',
+      }).catch((err) => console.error('Google Sheets: application not saved', d.ref, err))
+    : Promise.resolve();
+
   try {
     const [admin, applicant] = await Promise.all([
       send({
         from,
         to,
         reply_to: d.email,
-        subject: `${TYPES[type]}: ${d.name}${type === 'intensive' ? ` · ${d.ref}` : ''}`,
+        subject: `${test}${TYPES[type]}: ${d.name}${type === 'intensive' ? ` · ${d.ref}` : ''}`,
         html: `<div style="font-family:Helvetica,Arial,sans-serif;font-size:15px;color:#363132"><h2 style="font-weight:400">${TYPES[type]}</h2><table>${table}</table></div>`,
       }),
-      send({ from, to: d.email, reply_to: to, subject: confirmation.subject, html: confirmation.html }),
+      send({ from, to: d.email, reply_to: to, subject: test + confirmation.subject, html: confirmation.html }),
     ]);
+    await saveRow;
     if (!admin.ok) throw new Error(`Resend ${admin.status}: ${await admin.text()}`);
     if (!applicant.ok) console.error('Confirmation email failed', applicant.status, await applicant.text());
   } catch (err) {
     console.error('Resend error', err);
+    await saveRow;
     return fail('Your message couldn’t be sent right now.', 502);
   }
 

@@ -9,7 +9,7 @@
     <title>Teach the Passion · Admin</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preload" href="/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="/admin/admin.css" />
+    <link rel="stylesheet" href="/admin/admin.css?v=5" />
     <script>
       // The admin is always light: keep Sveltia from switching to its dark theme
       // when the computer is in dark mode or the theme menu is used.
@@ -22,8 +22,8 @@
     </script>
   </head>
   <body>
-    <script src="https://unpkg.com/@sveltia/cms/dist/sveltia-cms.js"></script>
-    <!-- Email preview in the Emails section, drawn by the same code that sends the emails -->
-    <script src="/admin/preview.js" type="module"></script>
+    <script src="https://unpkg.com/@sveltia/cms@5/dist/sveltia-cms.js"></script>
+    <!-- Applications tab and the email preview -->
+    <script src="/admin/admin.js?v=5" type="module"></script>
   </body>
 </html>
