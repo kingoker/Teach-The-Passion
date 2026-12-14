@@ -93,6 +93,11 @@ const pay = getCoursePayment();
         <span class="field-error" id="err-email" hidden>Please add an email I can reply to, like you@gmail.com.</span>
       </label>
       <label class="block">
+        <span class="field-label">Phone <span class="optional">(in case my email doesn’t reach you)</span></span>
+        <input class="field mt-1" type="tel" name="phone" inputmode="tel" autocomplete="tel" required maxlength="40" pattern="(?:[^0-9]*[0-9]){7}.*" placeholder="+31 6 1234 5678" aria-describedby="err-phone" />
+        <span class="field-error" id="err-phone" hidden>Please add your phone number with the country code, like +31 6 1234 5678.</span>
+      </label>
+      <label class="block">
         <span class="field-label">Instagram <span class="optional">(optional)</span></span>
         <input class="field mt-1" name="instagram" maxlength="120" placeholder="@yourname" autocapitalize="off" spellcheck="false" />
       </label>

@@ -16,7 +16,7 @@ export interface SheetsEnv {
 }
 
 /** Column order in the sheet. Row 1 holds these headers; the site adds them itself if the tab is empty. */
-export const COLUMNS = ['Date', 'Ref', 'Type', 'Name', 'Email', 'Instagram', 'City', 'Experience', 'Workshop', 'Studio', 'Message', 'Status', 'Notes', 'Updated'] as const;
+export const COLUMNS = ['Date', 'Ref', 'Type', 'Name', 'Email', 'Instagram', 'City', 'Experience', 'Workshop', 'Studio', 'Message', 'Status', 'Notes', 'Updated', 'Phone'] as const;
 type Column = (typeof COLUMNS)[number];
 
 export const STATUSES = ['New', 'In touch', 'Paid', 'Closed'] as const;
@@ -29,6 +29,7 @@ export interface Application {
   type: string;
   name: string;
   email: string;
+  phone: string;
   instagram: string;
   city: string;
   experience: string;
@@ -103,7 +104,9 @@ export const stamp = (d = new Date()) =>
 
 async function ensureHeaders(env: SheetsEnv) {
   const got = await api(env, `/values/${range(env, `A1:${lastCol}1`)}`);
-  if (got.values?.[0]?.[0]) return;
+  // Empty sheet: write all headers. Older sheet: add the headers of newer columns (Phone) at the end.
+  const have = (got.values?.[0] ?? []) as string[];
+  if (have.length >= COLUMNS.length) return;
   await api(env, `/values/${range(env, `A1:${lastCol}1`)}?valueInputOption=RAW`, { method: 'PUT', body: JSON.stringify({ values: [COLUMNS] }) });
 }
 
@@ -137,6 +140,7 @@ export async function listApplications(env: SheetsEnv): Promise<Application[]> {
         type: v('Type'),
         name: v('Name'),
         email: v('Email'),
+        phone: v('Phone'),
         instagram: v('Instagram'),
         city: v('City'),
         experience: v('Experience'),

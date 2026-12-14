@@ -45,6 +45,8 @@ const page = {
         <symbol id="i-out" viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3" /><path d="M10 16l-4-4 4-4M6 12h10" /></symbol>
         <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.5-4.5L4 8" /><path d="M4 4v4h4" /><path d="M4 13a8 8 0 0 0 14.5 4.5L20 16" /><path d="M20 20v-4h-4" /></symbol>
         <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" /></symbol>
+        <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 6 6L15 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" /></symbol>
+        <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12Z" /></symbol>
         <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" /></symbol>
         <symbol id="i-course" viewBox="0 0 24 24"><path d="m2.5 9 9.5-4.5L21.5 9 12 13.5 2.5 9Z" /><path d="M6.5 11v4.5c1.5 1.6 3.4 2.4 5.5 2.4s4-.8 5.5-2.4V11" /><path d="M21.5 9v5" /></symbol>
         <symbol id="i-workshop" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5" /><path d="M3.5 10h17M8 3v4M16 3v4" /></symbol>
@@ -131,7 +133,7 @@ const page = {
             </label>
             <label class="search">
               <svg class="i"><use href="#i-search" /></svg>
-              <input type="search" placeholder="Name, email, city, TTP-…" data-search aria-label="Search applications" />
+              <input type="search" placeholder="Name, email, phone, city, TTP-…" data-search aria-label="Search applications" />
             </label>
           </div>
         </div>
@@ -200,7 +202,7 @@ const page = {
     <script>
       type Status = 'New' | 'In touch' | 'Paid' | 'Closed';
       interface App {
-        row: number; date: string; ref: string; type: string; name: string; email: string; instagram: string; city: string;
+        row: number; date: string; ref: string; type: string; name: string; email: string; phone: string; instagram: string; city: string;
         experience: string; workshop: string; studio: string; message: string; status: Status; notes: string; updated: string;
       }
       // This page lives inside the admin (Applications tab). Opened on its own, go to the admin.
@@ -359,7 +361,7 @@ const page = {
         if (filter.type && a.type !== filter.type) return false;
         if (filter.status && a.status !== filter.status) return false;
         if (filter.q) {
-          const hay = `${a.name} ${a.email} ${a.city} ${a.ref} ${a.instagram} ${a.studio} ${a.workshop}`.toLowerCase();
+          const hay = `${a.name} ${a.email} ${a.phone} ${a.city} ${a.ref} ${a.instagram} ${a.studio} ${a.workshop}`.toLowerCase();
           return filter.q.toLowerCase().split(/\s+/).every((w) => hay.includes(w));
         }
         return true;
@@ -423,10 +425,14 @@ const page = {
         const d = parse(a.date);
         $('[data-d-when]').textContent = isNaN(+d) ? a.date : `Sent ${fullFmt.format(d)}`;
 
+        // Digits only for tel: and WhatsApp links, keeping a leading +; 06… without a country code is taken as Dutch
+        const digits = a.phone.replace(/[^\d+]/g, '').replace(/(?!^)\+/g, '');
+        const tel = digits.replace(/\D/g, '').length >= 7 ? (digits.startsWith('+') ? digits : digits.startsWith('00') ? `+${digits.slice(2)}` : digits.startsWith('0') ? `+31${digits.slice(1)}` : `+${digits}`) : '';
         const ig = a.instagram.replace(/^@/, '').replace(/^https?:\/\/(www\.)?instagram\.com\//, '').replace(/\/.*$/, '');
         const subject = encodeURIComponent(`Teach the Passion · ${a.ref}`);
         $('[data-d-actions]').innerHTML =
           `<a class="btn" href="mailto:${esc(a.email)}?subject=${subject}">${icon('i-mail')}Write an email</a>` +
+          (tel ? `<a class="btn ghost" href="tel:${esc(tel)}">${icon('i-phone')}Call</a><a class="btn ghost" href="https://wa.me/${esc(tel.replace(/^\+/, ''))}" target="_blank" rel="noopener">${icon('i-chat')}WhatsApp</a>` : '') +
           (ig ? `<a class="btn ghost" href="https://instagram.com/${esc(ig)}" target="_blank" rel="noopener">${icon('i-ig')}@${esc(ig)}</a>` : '') +
           `<button type="button" class="btn ghost" data-copy="${esc(a.email)}" data-copied="Email copied">${icon('i-copy')}Copy email</button>` +
           // Course, not paid yet: her own card payment link (email filled in, payment tied to this application)
@@ -444,6 +450,7 @@ const page = {
 
         const facts: [string, string][] = [
           ['Email', a.email],
+          ['Phone', a.phone],
           ['City', a.city],
           ['Dance background', a.experience],
           ['Workshop', a.type === 'Workshop' ? a.workshop : ''],
@@ -624,7 +631,7 @@ const page = {
         ];
         return rows.map(([days, type, name, city, experience, workshop, message, status, notes, instagram], i) => ({
           row: i + 2, date: ago(days, 9 + (i % 9)), ref: `TTP-${['7K3Q', 'M2XP', 'H8DV', 'R4ZN', 'L9BC', 'E5TW', 'K3FJ', 'Y6PA', 'A2QS', 'B7NV', 'P4GH', 'J9UM'][i]}`,
-          type, name, email: `${name.split(' ')[0].toLowerCase()}@example.com`, instagram, city, experience, workshop,
+          type, name, email: `${name.split(' ')[0].toLowerCase()}@example.com`, phone: `+31 6 ${String(12345678 + i * 1111).replace(/(\d{4})(\d{4})/, '$1 $2')}`, instagram, city, experience, workshop,
           studio: type === 'Studio' ? (name.startsWith('Studio') ? name : 'Pole Room Rotterdam') : '', message, status, notes, updated: notes ? ago(days - 0.5) : '',
         }));
       }

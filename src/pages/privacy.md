@@ -14,7 +14,7 @@ Contact: [teachthepassion@gmail.com](mailto:teachthepassion@gmail.com)
 
 ## What we collect
 
-- **When you apply or book:** your name, email, city, Instagram handle (optional), your dance and teaching experience, and anything you write in your message. For studio enquiries also the studio name and website.
+- **When you apply or book:** your name, email, phone number, city, Instagram handle (optional), your dance and teaching experience, and anything you write in your message. For studio enquiries also the studio name and website.
 - **When you pay:** payments are handled by our payment provider. We receive your name, email and the payment status, never your full card details.
 - **When you browse:** our hosting provider keeps short technical logs (such as IP address and browser type) to keep the site secure. This site doesn’t use advertising cookies. [CHECK: update this line if Meta Pixel or Google Analytics is added]
 
@@ -32,7 +32,7 @@ We use a few trusted services to run the site and the course:
 
 - **Vercel** for website hosting
 - **Resend** to send form emails
-- **Google (Gmail)** for email
+- **Google (Gmail and Google Sheets)** for email and to keep track of applications
 - **Stripe** for card payments (you pay on Stripe’s own secure page; we never see your card details)
 
 Some of these providers may process data outside the EU. When they do, they use safeguards approved by the European Commission, such as Standard Contractual Clauses.

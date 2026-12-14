@@ -55,6 +55,7 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
   const d = {
     name: clip(form.get('name'), 120),
     email: clip(form.get('email'), 200),
+    phone: clip(form.get('phone'), 40),
     instagram: clip(form.get('instagram'), 120),
     city: clip(form.get('city'), 120),
     experience: clip(form.get('experience'), 60),
@@ -66,6 +67,7 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
     ref: /^TTP-[A-Z0-9]{4}$/.test(clip(form.get('ref'), 12)) ? clip(form.get('ref'), 12) : newRef(),
   };
   if (!d.name || !/^\S+@\S+\.\S+$/.test(d.email) || !d.city) return fail('Please fill in your name, a valid email and your city.');
+  if (d.phone.replace(/\D/g, '').length < 7) return fail('Please add a phone number, with the country code, like +31 6 1234 5678.');
   if (type === 'studio' && !d.studio) return fail('Please add your studio name.');
   if (!d.consent) return fail('Please tick the box so I can reply to you.');
 
@@ -82,6 +84,7 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
     ['Application', type === 'intensive' ? d.ref : ''],
     ['Name', d.name],
     ['Email', d.email],
+    ['Phone', d.phone],
     ['Instagram', d.instagram],
     ['City', d.city],
     ['Experience', type === 'studio' ? '' : d.experience],
@@ -127,6 +130,7 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
         Type: type === 'intensive' ? 'Course' : type === 'workshop' ? 'Workshop' : 'Studio',
         Name: d.name,
         Email: d.email,
+        Phone: d.phone,
         Instagram: d.instagram,
         City: d.city,
         Experience: type === 'studio' ? '' : d.experience,
