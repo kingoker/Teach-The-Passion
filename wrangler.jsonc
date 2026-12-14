@@ -12,7 +12,10 @@
     "not_found_handling": "404-page",
     "run_worker_first": ["/api/*"]
   },
-  "observability": { "enabled": true }
-  // Secrets (Settings → Variables and Secrets): RESEND_API_KEY, optional APPLY_FROM_EMAIL, APPLY_TO_EMAIL, APPLY_BCC_EMAIL
+  "observability": { "enabled": true },
+  // Keep the Variables set in the dashboard on every deploy (without this, a push wipes the plain-text ones; Secrets survive anyway)
+  "keep_vars": true
+  // Settings → Variables and Secrets (best as type Secret): RESEND_API_KEY, APPLY_FROM_EMAIL, APPLY_TO_EMAIL, APPLY_BCC_EMAIL,
+  // ADMIN_PASSWORD, GOOGLE_SHEET_ID, GOOGLE_SERVICE_ACCOUNT_EMAIL, GOOGLE_PRIVATE_KEY, STRIPE_WEBHOOK_SECRET
   // Local test: put the same names in .dev.vars (not committed) and run `npm run build && npx wrangler dev`
 }
