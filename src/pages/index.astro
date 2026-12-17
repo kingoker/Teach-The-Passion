@@ -150,7 +150,7 @@ const jsonLd = [
   </header>
 
   <!-- Phone menu: full screen -->
-  <div id="menu" class="menu fixed inset-0 z-40 flex flex-col bg-powder px-5 pt-28 pb-10 sm:px-10 lg:hidden" hidden data-menu>
+  <div id="menu" class="menu fixed inset-0 z-40 flex flex-col overflow-y-auto overscroll-contain bg-powder px-5 pt-28 pb-10 sm:px-10 lg:hidden" hidden data-menu>
     <nav aria-label="Menu">
       <ul class="space-y-1">
         {nav.map((n, i) => (
@@ -409,7 +409,7 @@ const jsonLd = [
             </figure>
           )}
         </div>
-        <ul class="mx-auto mt-16 flex max-w-7xl snap-x snap-mandatory scroll-px-5 gap-5 overflow-x-auto px-5 pb-4 sm:scroll-px-10 sm:px-10 lg:mt-24 lg:grid lg:grid-cols-4 lg:gap-8 lg:overflow-visible" style="scrollbar-width:none">
+        <ul class="mx-auto mt-16 flex max-w-7xl snap-x snap-mandatory scroll-px-5 gap-5 overflow-x-auto px-5 pb-4 sm:scroll-px-10 sm:px-10 lg:mt-24 lg:grid lg:grid-cols-4 lg:gap-8 lg:overflow-visible" style="scrollbar-width:none;overscroll-behavior-x:contain">
           {reviewList.map((r, i) => (
             <li class="w-[72vw] shrink-0 snap-start sm:w-[40vw] lg:w-auto">
               {r.image ? (
@@ -440,7 +440,7 @@ const jsonLd = [
               <p class="font-medium">{r.name}</p>
               <button type="button" class="grid size-11 place-items-center text-2xl leading-none text-wine" data-close aria-label="Close">×</button>
             </div>
-            <div class="max-h-[calc(92svh-3.75rem)] overflow-y-auto">
+            <div class="max-h-[calc(92svh-3.75rem)] overflow-y-auto overscroll-contain">
               <img src={r.full} alt={`${r.name}’s message to Anastasia about the course`} width={r.image!.width} height={r.image!.height} loading="lazy" decoding="async" class="block h-auto w-full" />
             </div>
           </dialog>
@@ -530,7 +530,7 @@ const jsonLd = [
   }
 
   /* Photo reel */
-  .reel-track { scrollbar-width: none; }
+  .reel-track { scrollbar-width: none; overscroll-behavior-x: contain; }
   .reel-track::-webkit-scrollbar { display: none; }
   @media (min-width: 1024px) {
     .reel-track { transform: translateX(var(--x, 0px)); will-change: transform; }
@@ -607,12 +607,24 @@ const jsonLd = [
 
 <script>
   // Review screenshots open full size in a dialog
+  // (The page behind can't scroll while any dialog is open: see html:has(dialog[open]) in global.css)
   document.querySelectorAll<HTMLButtonElement>('[data-open]').forEach((b) =>
-    b.addEventListener('click', () => document.querySelector<HTMLDialogElement>(`#${b.dataset.open}`)?.showModal()),
+    b.addEventListener('click', () => {
+      const d = document.querySelector<HTMLDialogElement>(`#${b.dataset.open}`);
+      if (!d) return;
+      d.showModal();
+      // "Watch video" means watch: start it right away (if the browser blocks it, the play button is still there)
+      const v = d.querySelector('video');
+      v?.play().catch(() => {});
+    }),
   );
   document.querySelectorAll<HTMLDialogElement>('.review-dialog').forEach((d) => {
     d.querySelector('[data-close]')?.addEventListener('click', () => d.close());
-    d.addEventListener('close', () => d.querySelector('video')?.pause());
+    d.addEventListener('close', () => {
+      d.querySelector('video')?.pause();
+      // Long screenshots open at the top next time
+      d.querySelector('.overflow-y-auto')?.scrollTo(0, 0);
+    });
     d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
   });
 
@@ -647,8 +659,7 @@ const jsonLd = [
       if (e.key === 'ArrowLeft') show(at - 1);
       if (e.key === 'ArrowRight') show(at + 1);
     });
-    viewer.addEventListener('close', () => { document.documentElement.style.overflow = ''; opener?.focus(); });
-    viewer.addEventListener('toggle', () => { if (viewer.open) document.documentElement.style.overflow = 'hidden'; });
+    viewer.addEventListener('close', () => opener?.focus({ preventScroll: true }));
     let x0: number | null = null;
     img.addEventListener('pointerdown', (e) => { x0 = e.clientX; });
     img.addEventListener('pointerup', (e) => {
@@ -706,7 +717,9 @@ const jsonLd = [
     menu.hidden = !open;
     menuBtn.setAttribute('aria-expanded', String(open));
     menuLabel.textContent = open ? 'Close menu' : 'Open menu';
-    document.documentElement.style.overflow = open ? 'hidden' : '';
+    // Only the menu scrolls while it's open; the page behind can't be reached by Tab or a screen reader
+    document.documentElement.classList.toggle('is-locked', open);
+    document.querySelectorAll('main, body > footer').forEach((el) => el.toggleAttribute('inert', open));
     header.classList.toggle('is-solid', open || scrollY > 24);
     if (open) menu.querySelector<HTMLElement>('a')?.focus();
   };

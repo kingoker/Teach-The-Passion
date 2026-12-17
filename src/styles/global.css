@@ -37,6 +37,19 @@
     -webkit-text-size-adjust: 100%;
     scroll-behavior: smooth;
     scroll-padding-top: 5.5rem;
+    /* Keep the scrollbar's space so the page doesn't shift sideways when scrolling is locked */
+    scrollbar-gutter: stable;
+  }
+  /*
+    While a dialog (review, video, photo) or the phone menu is open, only that layer scrolls:
+    the page behind stays where it was, and a swipe that hits the end of a dialog doesn't spill onto it.
+  */
+  html:has(dialog[open]),
+  html.is-locked {
+    overflow: hidden;
+  }
+  dialog {
+    overscroll-behavior: contain;
   }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
