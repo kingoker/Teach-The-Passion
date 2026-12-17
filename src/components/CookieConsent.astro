@@ -1,0 +1,155 @@
+---
+/**
+ * Cookie consent + Meta Pixel.
+ *
+ * The pixel loads ONLY after the visitor taps "Accept" (EU / Dutch ePrivacy rules).
+ * "No, thanks" is as easy as "Accept", and the choice can be changed any time
+ * from the "Cookie settings" link in the footer (any element with [data-cookie-settings]).
+ * The choice is kept for 12 months in localStorage, then we ask again.
+ *
+ * Pixel ID lives in src/data/site.json → tracking.metaPixelId.
+ * Empty ID = no pixel and no banner (nothing to ask about).
+ */
+import siteData from '../data/site.json';
+
+const pixelId = ((siteData as { tracking?: { metaPixelId?: string } }).tracking?.metaPixelId ?? '').trim();
+---
+
+{pixelId && (
+  <div
+    id="cookie-consent"
+    data-pixel-id={pixelId}
+    role="dialog"
+    aria-live="polite"
+    aria-labelledby="cookie-title"
+    aria-describedby="cookie-text"
+    hidden
+    class="cookie fixed inset-x-3 bottom-3 z-[90] mx-auto max-w-xl rounded-3xl bg-char p-6 text-powder shadow-2xl sm:bottom-6 sm:p-7"
+  >
+    <p id="cookie-title" class="display text-[1.9rem] leading-none text-rose">Every good class starts with consent</p>
+    <p id="cookie-text" class="mt-3 text-[0.98rem] leading-relaxed text-powder/85">
+      This one too. May I use a Meta cookie to see which of my Instagram posts bring dancers here?
+      Say no and the site works exactly the same.{" "}
+      <a href="/privacy#cookies" class="whitespace-nowrap text-rose underline underline-offset-4 hover:text-white">How it works</a>
+    </p>
+    <div class="mt-5 flex flex-wrap gap-3">
+      <button type="button" class="btn btn-rose" data-consent="granted">Accept</button>
+      <button type="button" class="btn btn-line text-white" data-consent="denied">No, thanks</button>
+    </div>
+  </div>
+)}
+
+<script>
+  const KEY = 'ttp-consent';
+  const YEAR = 365 * 24 * 60 * 60 * 1000;
+  const box = document.getElementById('cookie-consent');
+
+  type Choice = 'granted' | 'denied';
+  type FbqFn = ((...a: unknown[]) => void) & { callMethod?: (...a: unknown[]) => void; queue: unknown[][]; push?: unknown; loaded?: boolean; version?: string };
+  const w = window as unknown as { fbq?: FbqFn; _fbq?: FbqFn };
+
+  const read = (): Choice | null => {
+    try {
+      const s = JSON.parse(localStorage.getItem(KEY) || 'null') as { v: Choice; t: number } | null;
+      if (s && (s.v === 'granted' || s.v === 'denied') && Date.now() - s.t < YEAR) return s.v;
+    } catch {}
+    return null;
+  };
+
+  const save = (v: Choice) => {
+    try {
+      localStorage.setItem(KEY, JSON.stringify({ v, t: Date.now() }));
+    } catch {}
+  };
+
+  /** Standard Meta Pixel base code, run only after consent. */
+  const loadPixel = (id: string) => {
+    if (w.fbq) return;
+    const f: FbqFn = function (...args: unknown[]) {
+      f.callMethod ? f.callMethod(...args) : f.queue.push(args);
+    } as FbqFn;
+    f.queue = [];
+    f.push = f;
+    f.loaded = true;
+    f.version = '2.0';
+    w.fbq = f;
+    w._fbq = f;
+    const s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://connect.facebook.net/en_US/fbevents.js';
+    document.head.appendChild(s);
+    f('init', id);
+    f('track', 'PageView');
+  };
+
+  /** Remove Meta cookies left from an earlier "Accept" (or from the old site). */
+  const clearMetaCookies = () => {
+    const host = location.hostname.replace(/^www\./, '');
+    for (const name of ['_fbp', '_fbc']) {
+      for (const domain of ['', `; domain=${host}`, `; domain=.${host}`]) {
+        document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/${domain}`;
+      }
+    }
+  };
+
+  const show = () => {
+    if (!box) return;
+    box.hidden = false;
+    requestAnimationFrame(() => box.classList.add('is-in'));
+  };
+
+  const hide = () => {
+    if (!box) return;
+    box.classList.remove('is-in');
+    setTimeout(() => (box.hidden = true), 350);
+  };
+
+  if (box) {
+    const id = box.dataset.pixelId!;
+    const choice = read();
+    if (choice === 'granted') loadPixel(id);
+    else {
+      if (choice === 'denied') clearMetaCookies();
+      if (!choice) setTimeout(show, 1200);
+    }
+
+    box.querySelectorAll<HTMLButtonElement>('[data-consent]').forEach((b) =>
+      b.addEventListener('click', () => {
+        const v = b.dataset.consent as Choice;
+        const was = read();
+        save(v);
+        hide();
+        if (v === 'granted') loadPixel(id);
+        else {
+          clearMetaCookies();
+          // The pixel is already running on this page: reload so it stops right away.
+          if (was === 'granted' || w.fbq) location.reload();
+        }
+      }),
+    );
+
+    document.querySelectorAll<HTMLElement>('[data-cookie-settings]').forEach((el) => {
+      el.hidden = false;
+      el.addEventListener('click', (e) => {
+        e.preventDefault();
+        show();
+        box.querySelector<HTMLButtonElement>('[data-consent="granted"]')?.focus();
+      });
+    });
+  }
+</script>
+
+<style>
+  .cookie {
+    opacity: 0;
+    transform: translateY(1.5rem);
+    transition: opacity 0.35s ease, transform 0.6s var(--ease-silk);
+  }
+  .cookie.is-in {
+    opacity: 1;
+    transform: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cookie { transition: none; transform: none; }
+  }
+</style>

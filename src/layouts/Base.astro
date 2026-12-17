@@ -3,6 +3,7 @@ import '../styles/global.css';
 import { photo, photos } from '../lib/photos';
 import { getImage } from 'astro:assets';
 import { site } from '../lib/site';
+import CookieConsent from '../components/CookieConsent.astro';
 
 const ogPhoto = photo(photos.hero.image);
 
@@ -61,8 +62,10 @@ const ogUrl = new URL(og.src, Astro.site);
           <a class="inline-flex min-h-11 items-center" href={site.contact.instagram} rel="me noopener" target="_blank"><span class="link">Instagram</span></a>
           <a class="inline-flex min-h-11 items-center" href="/privacy"><span class="link">Privacy</span></a>
           <a class="inline-flex min-h-11 items-center" href="/terms"><span class="link">Terms</span></a>
+          <button type="button" class="inline-flex min-h-11 items-center" data-cookie-settings hidden><span class="link">Cookie settings</span></button>
         </nav>
       </div>
     </footer>
+    <CookieConsent />
   </body>
 </html>
