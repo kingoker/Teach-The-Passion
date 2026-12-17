@@ -108,8 +108,11 @@ const pay = getCoursePayment();
     </div>
   </fieldset>
 
-  <!-- Bots fill in hidden fields -->
+  <!-- Bots fill in hidden fields. One is display:none, the other is only moved off screen, because many bots skip display:none fields -->
   <div class="hidden" aria-hidden="true"><input name="company_url" tabindex="-1" autocomplete="off" /></div>
+  <div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off" /></label></div>
+  <!-- Filled in by the script on sending: how long the page was open. Bots that post straight to /api/apply don't have it -->
+  <input type="hidden" name="ttp_check" data-check />
   <input type="hidden" name="ref" data-ref-input />
 
   <label class="mt-10 flex items-start gap-3 text-[0.95rem]">
@@ -157,6 +160,7 @@ const pay = getCoursePayment();
   .apply .optional { font-weight: 400; color: var(--color-muted); }
   .apply .field-error { display: block; margin-top: 0.4rem; font-size: 0.875rem; font-weight: 500; color: var(--color-wine); }
   .apply .field-error[hidden] { display: none; }
+  .apply .hp { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
 
   /* Big tappable choice cards */
   .option { position: relative; display: block; cursor: pointer; }
@@ -181,6 +185,7 @@ const pay = getCoursePayment();
   const submit = form.querySelector<HTMLButtonElement>('[data-submit]')!;
   const submitLabel = form.querySelector<HTMLElement>('[data-submit-label]')!;
   const message = form.querySelector<HTMLTextAreaElement>('[data-message]')!;
+  const openedAt = Date.now();
 
   const pay = done.querySelector<HTMLElement>('[data-pay]');
   const note = form.querySelector<HTMLElement>('[data-note]')!;
@@ -193,6 +198,19 @@ const pay = getCoursePayment();
     },
     workshop: { button: 'Book my spot', hint: 'Questions about the workshop, or which city you’d like it in…', last: 'You get the workshop details and how to pay for your spot.', note: 'Nothing to pay now. I reply personally within a few days.' },
     studio: { button: 'Send studio request', hint: 'Your studio’s city, size, poles, and dates that could work…', last: 'We talk about dates, space and terms for your studio.', note: 'I reply personally within a few days.' },
+  };
+
+  // Meta Pixel "Lead" conversion, only after the server accepted the application.
+  // eventID = application number, so Meta can match it if the same lead is later also sent from the server.
+  const trackLead = (type: string, ref: string) => {
+    const w = window as unknown as { fbq?: (...a: unknown[]) => void; zaraz?: { track?: (n: string, p?: object) => void } };
+    const params = { content_name: type === 'intensive' ? 'Course' : type === 'workshop' ? 'Workshop' : 'Studio', content_category: type };
+    try {
+      if (typeof w.fbq === 'function') w.fbq('track', 'Lead', params, { eventID: ref });
+      else w.zaraz?.track?.('Lead', { ...params, eventID: ref });
+    } catch (err) {
+      console.warn('Lead event not sent', err);
+    }
   };
 
   const showFor = (type: string) => {
@@ -262,6 +280,7 @@ const pay = getCoursePayment();
     // Application number: the same one goes into both emails and onto the Stripe payment
     const refInput = form.querySelector<HTMLInputElement>('[data-ref-input]')!;
     refInput.value ||= newRef();
+    form.querySelector<HTMLInputElement>('[data-check]')!.value = String(Date.now() - openedAt);
     submitLabel.dataset.label = submitLabel.textContent ?? '';
     submitLabel.textContent = 'Sending…';
     try {
@@ -270,6 +289,7 @@ const pay = getCoursePayment();
       if (!res.ok) throw new Error(data.error || 'not-sent');
       form.hidden = true;
       const type = (form.elements.namedItem('type') as RadioNodeList).value;
+      trackLead(type, refInput.value);
       if (pay && type === 'intensive') {
         // Prefill her email on the Stripe page and tie the payment to this application
         const email = (form.elements.namedItem('email') as HTMLInputElement).value.trim();

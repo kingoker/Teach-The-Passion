@@ -33,6 +33,25 @@ type Kind = keyof typeof TYPES;
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 const clip = (v: FormDataEntryValue | null, max = 2000) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 
+/** Seconds a person needs at least to fill in the form; bots send it at once */
+const MIN_FILL_MS = 3000;
+
+/** Why this looks like a bot, or '' for a real application */
+export const spamReason = (form: FormData): string => {
+  // Honeypots: hidden fields a person never sees
+  if (clip(form.get('company_url')) || clip(form.get('website'))) return 'honeypot';
+  // Set by the page's script on sending; bots that post straight to /api/apply don't have it
+  const check = clip(form.get('ttp_check'), 20);
+  if (!/^\d+$/.test(check)) return 'no-check';
+  if (Number(check) < MIN_FILL_MS) return 'too-fast';
+  // Link spam: real applications rarely carry more than a couple of links
+  const text = [form.get('name'), form.get('city'), form.get('studio'), form.get('message')].map((v) => clip(v, 4000)).join(' ');
+  if (/\[url=|<a\s+href/i.test(text)) return 'link-markup';
+  if ((text.match(/https?:\/\//gi) || []).length > 2) return 'many-links';
+  if (/https?:\/\/|www\./i.test(clip(form.get('name'), 120))) return 'link-in-name';
+  return '';
+};
+
 export const onRequestPost = async ({ request, env }: { request: Request; env: Env }) => {
   const wantsJson = (request.headers.get('accept') || '').includes('application/json');
   const ok = () => (wantsJson ? Response.json({ ok: true }) : Response.redirect(new URL('/thanks', request.url).toString(), 303));
@@ -46,8 +65,12 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
     return fail('The form could not be read.');
   }
 
-  // Honeypot: bots fill in hidden fields. Pretend all is well.
-  if (clip(form.get('company_url'))) return ok();
+  // Spam: answer "ok" so the bot doesn't try again, but send nothing and save nothing
+  const spam = spamReason(form);
+  if (spam) {
+    console.log('Spam application dropped:', spam, clip(form.get('name'), 60), clip(form.get('email'), 80));
+    return ok();
+  }
 
   const type = (clip(form.get('type')) || 'intensive') as Kind;
   if (!(type in TYPES)) return fail('Unknown request type.');
